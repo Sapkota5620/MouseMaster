@@ -4,9 +4,11 @@ const browser = globalThis.browser ?? globalThis.chrome;
 const store = new PresetStore(browser.storage.local);
 const $ = (id) => document.getElementById(id);
 let editingId = null;
+let activeOffset = null;
 
 function renderForm(p = null) {
   editingId = p?.id ?? null;
+  activeOffset = p?.offset ?? null;
   $('f-name').value = p?.name ?? '';
   $('f-left').value = p?.left ?? '';
   $('f-top').value = p?.top ?? '';
@@ -50,9 +52,7 @@ $('preset-form').addEventListener('submit', async (e) => {
   };
   const v = validatePreset(draft);
   if (!v.ok) { $('form-error').textContent = v.errors.join(' · '); return; }
-  // keep previous offset when editing a captured preset
-  const prev = editingId ? await store.get(editingId) : null;
-  draft.offset = prev?.offset ?? null;
+  draft.offset = activeOffset;
   await store.save(draft);
   renderForm(null);
   await renderList();
