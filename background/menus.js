@@ -5,7 +5,11 @@ export function shorten(str, max = 42) {
 }
 
 function hostLabel(url) {
-  try { return new URL(url).host || shorten(url, 24); } catch { return shorten(url, 24); }
+  try {
+    return new URL(url).host || shorten(url, 24);
+  } catch {
+    return shorten(url, 24);
+  }
 }
 
 export function buildWindowMenu({ presets, contexts }) {
@@ -74,15 +78,26 @@ export function buildTabMenu({ windows, tabsByWindow, presets, sourceWindowId, s
   };
 }
 
-const UNIVERSAL_CONTEXTS = new Set(['all', 'page', 'frame', 'selection', 'link', 'images', 'videos', 'audio', 'editable']);
+const UNIVERSAL_CONTEXTS = new Set([
+  'all',
+  'page',
+  'frame',
+  'selection',
+  'link',
+  'images',
+  'videos',
+  'audio',
+  'editable',
+]);
 
 export function createMenuTree(menusApi, node, parentId = null) {
-  const create = (contexts) => menusApi.create({
-    id: node.id,
-    title: node.title,
-    contexts,
-    parentId: parentId ?? undefined,
-  });
+  const create = (contexts) =>
+    menusApi.create({
+      id: node.id,
+      title: node.title,
+      contexts,
+      parentId: parentId ?? undefined,
+    });
   try {
     create(node.contexts ?? undefined);
   } catch (err) {

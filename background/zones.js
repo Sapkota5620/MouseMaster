@@ -18,16 +18,25 @@ export function layoutZones(layoutId, bounds) {
   const { left: x, top: y, width: w, height: h } = bounds;
   const col = (i, n) => {
     const cw = w / n;
-    return { left: x + Math.round(i * cw), top: y, width: Math.round((i + 1) * cw) - Math.round(i * cw), height: h };
+    return {
+      left: x + Math.round(i * cw),
+      top: y,
+      width: Math.round((i + 1) * cw) - Math.round(i * cw),
+      height: h,
+    };
   };
   switch (layoutId) {
-    case 'columns-2': return [col(0, 2), col(1, 2)];
-    case 'columns-3': return [col(0, 3), col(1, 3), col(2, 3)];
-    case 'columns-4': return [col(0, 4), col(1, 4), col(2, 4), col(3, 4)];
-    case 'rows-2': return [
-      { left: x, top: y, width: w, height: Math.round(h / 2) },
-      { left: x, top: y + Math.round(h / 2), width: w, height: h - Math.round(h / 2) },
-    ];
+    case 'columns-2':
+      return [col(0, 2), col(1, 2)];
+    case 'columns-3':
+      return [col(0, 3), col(1, 3), col(2, 3)];
+    case 'columns-4':
+      return [col(0, 4), col(1, 4), col(2, 4), col(3, 4)];
+    case 'rows-2':
+      return [
+        { left: x, top: y, width: w, height: Math.round(h / 2) },
+        { left: x, top: y + Math.round(h / 2), width: w, height: h - Math.round(h / 2) },
+      ];
     case 'grid-2': {
       const zones = [];
       const rh = Math.round(h / 2);
@@ -45,28 +54,37 @@ export function layoutZones(layoutId, bounds) {
         for (let c = 0; c < 3; c++) {
           const z = col(c, 3);
           const rh = h / 3;
-          zones.push({ ...z, top: y + Math.round(r * rh), height: Math.round((r + 1) * rh) - Math.round(r * rh) });
+          zones.push({
+            ...z,
+            top: y + Math.round(r * rh),
+            height: Math.round((r + 1) * rh) - Math.round(r * rh),
+          });
         }
       }
       return zones;
     }
-    case 'focus': { // 3/8 + 2/8 + 3/8
-      const a = Math.round(w * 3 / 8), b = Math.round(w * 5 / 8);
+    case 'focus': {
+      // 3/8 + 2/8 + 3/8
+      const a = Math.round((w * 3) / 8),
+        b = Math.round((w * 5) / 8);
       return [
         { left: x, top: y, width: a, height: h },
         { left: x + a, top: y, width: b - a, height: h },
         { left: x + b, top: y, width: w - b, height: h },
       ];
     }
-    case 'left-thirds': { // big left 2/3, right column split in 3? -> left + 2 stacked
-      const lw = Math.round(w * 2 / 3), hh = Math.round(h / 2);
+    case 'left-thirds': {
+      // big left 2/3, right column split in 3? -> left + 2 stacked
+      const lw = Math.round((w * 2) / 3),
+        hh = Math.round(h / 2);
       return [
         { left: x, top: y, width: lw, height: h },
         { left: x + lw, top: y, width: w - lw, height: hh },
         { left: x + lw, top: y + hh, width: w - lw, height: h - hh },
       ];
     }
-    default: throw new Error(`Unknown layout: ${layoutId}`);
+    default:
+      throw new Error(`Unknown layout: ${layoutId}`);
   }
 }
 
@@ -75,11 +93,15 @@ export function layoutZones(layoutId, bounds) {
 export function generalPresets(bounds, makeId) {
   const { left: x, top: y, width: w, height: h } = bounds;
   const half = Math.round(w / 2);
-  const twoThirds = Math.round(w * 2 / 3);
+  const twoThirds = Math.round((w * 2) / 3);
   const mk = (name, left, top, width, height) => ({
-    id: makeId(), name, offset: { x, y },
-    left: Math.round(left), top: Math.round(top),
-    width: Math.round(width), height: Math.round(height),
+    id: makeId(),
+    name,
+    offset: { x, y },
+    left: Math.round(left),
+    top: Math.round(top),
+    width: Math.round(width),
+    height: Math.round(height),
   });
   return [
     mk('Full', x, y, w, h),
@@ -102,6 +124,7 @@ export function presetsFromLayout(layoutId, baseName, bounds, makeId) {
 
 // Normalize a drag rectangle (canvas or screen coords, any corner order).
 export function rectFromPoints(a, b) {
-  const left = Math.min(a.x, b.x), top = Math.min(a.y, b.y);
+  const left = Math.min(a.x, b.x),
+    top = Math.min(a.y, b.y);
   return { left, top, width: Math.abs(b.x - a.x), height: Math.abs(b.y - a.y) };
 }

@@ -1,7 +1,17 @@
 import {
-  PresetStore, captureFromWindow, suggestPresetName, validatePreset, makeId,
+  PresetStore,
+  captureFromWindow,
+  suggestPresetName,
+  validatePreset,
+  makeId,
 } from '../background/preset-store.js';
-import { LAYOUTS, layoutZones, presetsFromLayout, generalPresets, rectFromPoints } from '../background/zones.js';
+import {
+  LAYOUTS,
+  layoutZones,
+  presetsFromLayout,
+  generalPresets,
+  rectFromPoints,
+} from '../background/zones.js';
 import { loadSettings, saveSettings } from '../background/settings.js';
 import { applyTheme, watchTheme } from '../shared/theme.js';
 import { createMap } from './map.js';
@@ -47,7 +57,8 @@ function renderForm(p = null) {
   $('f-width').value = p?.width ?? '';
   $('f-height').value = p?.height ?? '';
   $('f-offset-note').textContent = p?.offset
-    ? `Area offset captured: ${p.offset.x}, ${p.offset.y}` : '';
+    ? `Area offset captured: ${p.offset.x}, ${p.offset.y}`
+    : '';
   $('btn-delete').hidden = !editingId;
   redraw();
 }
@@ -55,40 +66,49 @@ function renderForm(p = null) {
 async function renderList() {
   allPresets = await store.all();
   $('empty-state').hidden = allPresets.length > 0;
-  $('preset-list').replaceChildren(...allPresets.map((p) => {
-    const row = document.createElement('div');
-    row.className = 'preset';
-    if (p.id === editingId) row.classList.add('editing');
-    const name = document.createElement('span'); name.className = 'name'; name.textContent = p.name;
-    const coords = document.createElement('span'); coords.className = 'coords';
-    coords.textContent = `${p.left}, ${p.top} · ${p.width}×${p.height}`;
-    const badge = document.createElement('span'); badge.className = 'offset';
-    badge.textContent = p.offset ? `area ${p.offset.x},${p.offset.y}` : 'manual';
-    const spacer = document.createElement('span'); spacer.className = 'spacer';
-    const edit = document.createElement('button');
-    edit.className = 'secondary'; edit.textContent = 'Edit';
-    edit.onclick = () => renderForm(p);
-    const del = document.createElement('button');
-    del.className = 'secondary danger'; del.textContent = 'Delete';
-    del.onclick = async () => {
-      await store.remove(p.id);
-      if (editingId === p.id) renderForm(null);
-      await renderList();
-    };
-    row.append(name, coords, badge, spacer, edit, del);
-    return row;
-  }));
+  $('preset-list').replaceChildren(
+    ...allPresets.map((p) => {
+      const row = document.createElement('div');
+      row.className = 'preset';
+      if (p.id === editingId) row.classList.add('editing');
+      const name = document.createElement('span');
+      name.className = 'name';
+      name.textContent = p.name;
+      const coords = document.createElement('span');
+      coords.className = 'coords';
+      coords.textContent = `${p.left}, ${p.top} · ${p.width}×${p.height}`;
+      const badge = document.createElement('span');
+      badge.className = 'offset';
+      badge.textContent = p.offset ? `area ${p.offset.x},${p.offset.y}` : 'manual';
+      const spacer = document.createElement('span');
+      spacer.className = 'spacer';
+      const edit = document.createElement('button');
+      edit.className = 'secondary';
+      edit.textContent = 'Edit';
+      edit.onclick = () => renderForm(p);
+      const del = document.createElement('button');
+      del.className = 'secondary danger';
+      del.textContent = 'Delete';
+      del.onclick = async () => {
+        await store.remove(p.id);
+        if (editingId === p.id) renderForm(null);
+        await renderList();
+      };
+      row.append(name, coords, badge, spacer, edit, del);
+      return row;
+    }),
+  );
   map.setPresets(allPresets);
   redraw();
 }
 
 /* ---------- shared redraw ---------- */
+let initialized = false;
 function redraw() {
+  if (!initialized) return; // batch: single draw once data is in
   map.setBounds(layoutBounds);
   map.setPresets(allPresets);
-  const preview = selectedLayout
-    ? map.previewBoxes(layoutZones(selectedLayout, layoutBounds))
-    : [];
+  const preview = selectedLayout ? map.previewBoxes(layoutZones(selectedLayout, layoutBounds)) : [];
   map.redraw(preview, editingId);
 }
 
@@ -106,38 +126,41 @@ async function setBoundsFromWindow() {
 /* ---------- layout picker ---------- */
 function buildPicker() {
   const wrap = $('layout-picker');
-  wrap.replaceChildren(...LAYOUTS.map((l) => {
-    const btn = document.createElement('button');
-    btn.type = 'button';
-    btn.className = 'layout-opt';
-    btn.setAttribute('aria-pressed', 'false');
-    btn.dataset.layout = l.id;
-    const mini = document.createElement('div');
-    mini.className = 'mini';
-    // approximate a mini preview: lay out zones scaled into a grid by column
-    const zones = layoutZones(l.id, { left: 0, top: 0, width: 100, height: 100 });
-    const cols = new Set(zones.map((z) => z.left)).size;
-    mini.style.gridTemplateColumns = `repeat(${cols || 1}, 1fr)`;
-    const rows = new Set(zones.map((z) => z.top)).size;
-    if (rows > 1) mini.style.gridTemplateRows = `repeat(${rows}, 1fr)`;
-    else mini.style.gridTemplateRows = '1fr';
-    for (const z of zones) {
-      const cell = document.createElement('i');
-      cell.style.gridColumn = `${Math.round(z.left / (100 / cols)) + 1}`;
-      cell.style.gridRow = `${Math.round(z.top / (100 / rows)) + 1}`;
-      mini.append(cell);
-    }
-    const label = document.createElement('div');
-    label.textContent = l.name;
-    btn.append(mini, label);
-    btn.onclick = () => {
-      selectedLayout = selectedLayout === l.id ? null : l.id;
-      for (const b of wrap.children) b.setAttribute('aria-pressed', String(b.dataset.layout === selectedLayout));
-      $('btn-apply-layout').disabled = !selectedLayout;
-      redraw();
-    };
-    return btn;
-  }));
+  wrap.replaceChildren(
+    ...LAYOUTS.map((l) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'layout-opt';
+      btn.setAttribute('aria-pressed', 'false');
+      btn.dataset.layout = l.id;
+      const mini = document.createElement('div');
+      mini.className = 'mini';
+      // approximate a mini preview: lay out zones scaled into a grid by column
+      const zones = layoutZones(l.id, { left: 0, top: 0, width: 100, height: 100 });
+      const cols = new Set(zones.map((z) => z.left)).size;
+      mini.style.gridTemplateColumns = `repeat(${cols || 1}, 1fr)`;
+      const rows = new Set(zones.map((z) => z.top)).size;
+      if (rows > 1) mini.style.gridTemplateRows = `repeat(${rows}, 1fr)`;
+      else mini.style.gridTemplateRows = '1fr';
+      for (const z of zones) {
+        const cell = document.createElement('i');
+        cell.style.gridColumn = `${Math.round(z.left / (100 / cols)) + 1}`;
+        cell.style.gridRow = `${Math.round(z.top / (100 / rows)) + 1}`;
+        mini.append(cell);
+      }
+      const label = document.createElement('div');
+      label.textContent = l.name;
+      btn.append(mini, label);
+      btn.onclick = () => {
+        selectedLayout = selectedLayout === l.id ? null : l.id;
+        for (const b of wrap.children)
+          b.setAttribute('aria-pressed', String(b.dataset.layout === selectedLayout));
+        $('btn-apply-layout').disabled = !selectedLayout;
+        redraw();
+      };
+      return btn;
+    }),
+  );
 }
 
 $('btn-apply-layout').addEventListener('click', async () => {
@@ -161,7 +184,8 @@ $('btn-general').addEventListener('click', async () => {
 $('btn-capture').addEventListener('click', async () => {
   const win = await browser.windows.getCurrent();
   if (!Number.isFinite(win.left)) {
-    $('form-error').textContent = 'Firefox did not report a position for this window — cannot capture.';
+    $('form-error').textContent =
+      'Firefox did not report a position for this window — cannot capture.';
     return;
   }
   layoutBounds = { left: win.left, top: win.top, width: win.width, height: win.height };
@@ -181,7 +205,10 @@ canvas.addEventListener('pointermove', (ev) => {
   if (!dragStart) return;
   const cur = map.toScreen(ev);
   const rect = rectFromPoints(dragStart, cur);
-  map.redraw(map.previewBox({ left: rect.left, top: rect.top, width: rect.width, height: rect.height }), editingId);
+  map.redraw(
+    map.previewBox({ left: rect.left, top: rect.top, width: rect.width, height: rect.height }),
+    editingId,
+  );
 });
 canvas.addEventListener('pointerup', async (ev) => {
   if (!dragStart) return;
@@ -199,8 +226,10 @@ canvas.addEventListener('pointerup', async (ev) => {
   const count = (await store.all()).length;
   renderForm({
     name: suggestPresetName(count, { left: Math.round(rect.left), top: Math.round(rect.top) }),
-    left: Math.round(rect.left), top: Math.round(rect.top),
-    width: Math.max(100, Math.round(rect.width)), height: Math.max(100, Math.round(rect.height)),
+    left: Math.round(rect.left),
+    top: Math.round(rect.top),
+    width: Math.max(100, Math.round(rect.width)),
+    height: Math.max(100, Math.round(rect.height)),
     offset: { x: layoutBounds.left, y: layoutBounds.top },
   });
 });
@@ -212,11 +241,16 @@ $('preset-form').addEventListener('submit', async (e) => {
   const draft = {
     id: editingId ?? undefined,
     name: $('f-name').value,
-    left: Number($('f-left').value), top: Number($('f-top').value),
-    width: Number($('f-width').value), height: Number($('f-height').value),
+    left: Number($('f-left').value),
+    top: Number($('f-top').value),
+    width: Number($('f-width').value),
+    height: Number($('f-height').value),
   };
   const v = validatePreset(draft);
-  if (!v.ok) { $('form-error').textContent = v.errors.join(' · '); return; }
+  if (!v.ok) {
+    $('form-error').textContent = v.errors.join(' · ');
+    return;
+  }
   draft.offset = activeOffset;
   await store.save(draft);
   renderForm(null);
@@ -239,3 +273,5 @@ await setBoundsFromWindow().catch(() => {});
 buildPicker();
 renderForm(null);
 await renderList();
+initialized = true;
+redraw();

@@ -10,6 +10,7 @@ Multi-monitor productivity for Firefox: position presets, context-menu window
 control, and a window/tab manager.
 
 ## Features
+
 - **Position presets** — global (x, y, w, h) positions you can type manually
   or capture from the current window (offset recorded to identify monitors
   without reading system screen data).
@@ -24,12 +25,14 @@ control, and a window/tab manager.
 - **Options page** — preset CRUD with a screen-map preview.
 
 ## Development
+
     npm install
     npm test        # vitest unit + integration tests
     npm run lint    # web-ext lint
     npm start       # run in a temporary Firefox profile
 
 ## Architecture
+
 See docs/superpowers/specs/2026-12-28-monitor-master-design.md
 
 - `background/` — MV3 event page: preset-store, menu builders, action router
@@ -38,6 +41,7 @@ See docs/superpowers/specs/2026-12-28-monitor-master-design.md
 - `tests/` — Vitest suites (pure modules + fake browser)
 
 ## Known limitations
+
 - Right-click is unavailable on internal pages (`about:*`) except via the
   toolbar button and Tools menu.
 - Tabs can move between windows of the same Firefox profile only (browser

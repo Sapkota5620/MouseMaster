@@ -9,10 +9,15 @@ export function computeMapLayout(rects, canvasW, canvasH, pad = 16, bounds = nul
   }
   // The visible area must cover BOTH the layout bounds and every preset,
   // otherwise presets on other monitors scale off-canvas.
-  let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+  let minX = Infinity,
+    minY = Infinity,
+    maxX = -Infinity,
+    maxY = -Infinity;
   if (bounds) {
-    minX = bounds.left; minY = bounds.top;
-    maxX = bounds.left + bounds.width; maxY = bounds.top + bounds.height;
+    minX = bounds.left;
+    minY = bounds.top;
+    maxX = bounds.left + bounds.width;
+    maxY = bounds.top + bounds.height;
   }
   for (const r of rects) {
     minX = Math.min(minX, r.left);
@@ -55,14 +60,15 @@ const PALETTE = ['#3592fc', '#12b0ff', '#ff9500', '#57ff89', '#be95ff', '#ff4b56
 
 export function createMap(canvas) {
   const ctx = canvas.getContext('2d');
-  let state = { presets: [], bounds: null, layout: null };
+  const state = { presets: [], bounds: null, layout: null };
 
   function recompute() {
     state.layout = computeMapLayout(state.presets, canvas.width, canvas.height, 16, state.bounds);
   }
 
   function draw(previewRects = [], selectedId = null) {
-    const arr = previewRects == null ? [] : (Array.isArray(previewRects) ? previewRects : [previewRects]);
+    const arr =
+      previewRects == null ? [] : Array.isArray(previewRects) ? previewRects : [previewRects];
     const { layout } = state;
     const bg = cssColor('--bg', '#fff');
     const grid = cssColor('--bg-indented', '#f2f2f2');
@@ -73,7 +79,9 @@ export function createMap(canvas) {
 
     // Screen bounds area
     if (state.bounds) {
-      const b = layout.boxes.length ? layout : computeMapLayout([], canvas.width, canvas.height, 16, state.bounds);
+      const b = layout.boxes.length
+        ? layout
+        : computeMapLayout([], canvas.width, canvas.height, 16, state.bounds);
       const x = b.pad + (state.bounds.left - b.offsetX) * b.scale;
       const y = b.pad + (state.bounds.top - b.offsetY) * b.scale;
       const w = state.bounds.width * b.scale;
@@ -125,9 +133,17 @@ export function createMap(canvas) {
   }
 
   return {
-    setPresets(presets) { state.presets = presets; recompute(); },
-    setBounds(bounds) { state.bounds = bounds; recompute(); },
-    redraw(preview, selectedId) { draw(preview, selectedId); },
+    setPresets(presets) {
+      state.presets = presets;
+      recompute();
+    },
+    setBounds(bounds) {
+      state.bounds = bounds;
+      recompute();
+    },
+    redraw(preview, selectedId) {
+      draw(preview, selectedId);
+    },
     hitPreset(ev) {
       const p = toCanvas(ev);
       return hitTest(state.layout.boxes, p.x, p.y);

@@ -42,12 +42,12 @@ a fixed extension ID for AMO distribution).
 
 ### Components
 
-| Component | Responsibility |
-|---|---|
-| `background.js` (event page) | Context menu registration/handling, window/tab operations, preset resolution, position capture |
-| `preset-store.js` (module in background) | CRUD for presets, persistence via `browser.storage.local`, monitor-offset math |
-| `options.html/js` | Preset management page: list/add/edit/delete presets, capture current position, screen-map preview |
-| `manager.html/js` | "Current Windows" overview UI (Tabby/Winger-style): live list of windows with expandable tab lists, move/close/focus actions |
+| Component                                | Responsibility                                                                                                               |
+| ---------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| `background.js` (event page)             | Context menu registration/handling, window/tab operations, preset resolution, position capture                               |
+| `preset-store.js` (module in background) | CRUD for presets, persistence via `browser.storage.local`, monitor-offset math                                               |
+| `options.html/js`                        | Preset management page: list/add/edit/delete presets, capture current position, screen-map preview                           |
+| `manager.html/js`                        | "Current Windows" overview UI (Tabby/Winger-style): live list of windows with expandable tab lists, move/close/focus actions |
 
 `manager.html` opens as a **Firefox window** (`windows.create({ url, ... })`)
 so it can be positioned on any monitor like any other window — not as a
@@ -67,6 +67,7 @@ popup, which is tied to the toolbar.
 ## Context Menu Design
 
 Firefox supports these relevant `menus.ContextType` values (MDN):
+
 - **`page`** — right-click the **webpage background** (the closest equivalent
   to a "window background" click; active-tab content area).
 - **`frame`** — right-click inside an iframe.
@@ -140,24 +141,28 @@ Stored in `browser.storage.local`:
   "settings": {
     "version": 1,
     "defaultPresetId": "p1",
-    "captureOffset": true        // store monitor offset with captured presets
+    "captureOffset": true, // store monitor offset with captured presets
   },
   "presets": [
     {
       "id": "p1",
       "name": "Monitor 1 — left half",
-      "left": 0,     "top": 0,
-      "width": 960,  "height": 1040,
-      "offset": { "x": 0, "y": 0 }   // monitor origin used at capture time
+      "left": 0,
+      "top": 0,
+      "width": 960,
+      "height": 1040,
+      "offset": { "x": 0, "y": 0 }, // monitor origin used at capture time
     },
     {
       "id": "p2",
       "name": "Monitor 2 — full",
-      "left": 1920,  "top": 0,
-      "width": 1920, "height": 1080,
-      "offset": { "x": 1920, "y": 0 }
-    }
-  ]
+      "left": 1920,
+      "top": 0,
+      "width": 1920,
+      "height": 1080,
+      "offset": { "x": 1920, "y": 0 },
+    },
+  ],
 }
 ```
 
@@ -172,7 +177,7 @@ and is used only to:
 
 1. Show which preset "belongs" to which spot in the options preview.
 2. Offer **"Re-apply relative"** mode: when the display layout changed, the
-   preset still places the window at the same *relative* spot by storing
+   preset still places the window at the same _relative_ spot by storing
    `(left - offset.x, top - offset.y)` as the canonical position and adding
    the offset back at apply time when the user opts in.
 
@@ -214,14 +219,14 @@ Tabby/Winger-style page listing all normal browser windows:
 
 ## Error Handling
 
-| Case | Behavior |
-|---|---|
-| Preset coordinates outside any display | Firefox/OS clamps; toast notification "Position clamped by system" |
-| `windows.create` with URL blocked (about:*, chrome://) | Skip URL, create blank window, notify |
-| Storage quota / write failure | Show inline error in options; context actions fall back to defaults |
+| Case                                                       | Behavior                                                            |
+| ---------------------------------------------------------- | ------------------------------------------------------------------- |
+| Preset coordinates outside any display                     | Firefox/OS clamps; toast notification "Position clamped by system"  |
+| `windows.create` with URL blocked (about:*, chrome://)     | Skip URL, create blank window, notify                               |
+| Storage quota / write failure                              | Show inline error in options; context actions fall back to defaults |
 | Menu rebuild race (window closed between render and click) | Catch `browser.Runtime.LastError`, notify "Window no longer exists" |
-| Negative coordinates (left-of-primary monitor) | Valid; stored/applied as-is |
-| Active window not found for capture | Disable capture, show hint |
+| Negative coordinates (left-of-primary monitor)             | Valid; stored/applied as-is                                         |
+| Active window not found for capture                        | Disable capture, show hint                                          |
 
 ## Testing
 

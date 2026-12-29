@@ -1,4 +1,4 @@
-import { describe, it, expect } from 'vitest';
+import { it, expect } from 'vitest';
 import { buildModel } from '../manager/model.js';
 
 const windows = [
@@ -8,10 +8,39 @@ const windows = [
 ];
 const tabsByWindow = {
   1: [
-    { id: 11, windowId: 1, index: 0, title: 'Pinned', url: 'https://p.example', pinned: true, active: false, favIconUrl: 'https://p.example/favicon.ico' },
-    { id: 12, windowId: 1, index: 1, title: 'Active here', url: 'https://a.example', pinned: false, active: true, favIconUrl: 'https://a.example/favicon.ico' },
+    {
+      id: 11,
+      windowId: 1,
+      index: 0,
+      title: 'Pinned',
+      url: 'https://p.example',
+      pinned: true,
+      active: false,
+      favIconUrl: 'https://p.example/favicon.ico',
+    },
+    {
+      id: 12,
+      windowId: 1,
+      index: 1,
+      title: 'Active here',
+      url: 'https://a.example',
+      pinned: false,
+      active: true,
+      favIconUrl: 'https://a.example/favicon.ico',
+    },
   ],
-  2: [{ id: 21, windowId: 2, index: 0, title: '', url: 'https://b.example', pinned: false, active: true, favIconUrl: 'chrome://favicon/b' }],
+  2: [
+    {
+      id: 21,
+      windowId: 2,
+      index: 0,
+      title: '',
+      url: 'https://b.example',
+      pinned: false,
+      active: true,
+      favIconUrl: 'chrome://favicon/b',
+    },
+  ],
   3: [],
 };
 
@@ -40,9 +69,13 @@ it('activeTab carries a fav so the window header can show the active tab icon', 
   expect(m[0].activeTab.fav).toBe('https://a.example/favicon.ico');
 });
 it('falls back to full URL or (empty) for blank or untitled about:blank tabs', () => {
-  const windowsBlank = [{ id: 4, type: 'normal', title: '', left: 0, top: 0, width: 800, height: 600 }];
+  const windowsBlank = [
+    { id: 4, type: 'normal', title: '', left: 0, top: 0, width: 800, height: 600 },
+  ];
   const tabsBlank = {
-    4: [{ id: 41, windowId: 4, index: 0, title: '', url: 'about:blank', pinned: false, active: true }]
+    4: [
+      { id: 41, windowId: 4, index: 0, title: '', url: 'about:blank', pinned: false, active: true },
+    ],
   };
   const m = buildModel(windowsBlank, tabsBlank);
   expect(m[0].tabs[0].label).toBe('about:blank');

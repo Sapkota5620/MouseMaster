@@ -5,8 +5,8 @@
   --border-radius: 8px;
   --row-h: 34px;
 
-  --accent-color: rgb(0, 153, 255);   /* --btn-inline-text */
-  --accent-hover: #0062ff;            /* --btn-inline-text-hover */
+  --accent-color: rgb(0, 153, 255); /* --btn-inline-text */
+  --accent-hover: #0062ff; /* --btn-inline-text-hover */
   --danger-color: #ff4b56;
   --success-color: #0b0;
 
@@ -25,7 +25,8 @@
 }
 
 /* Light (Tabby "classic") */
-:root, :root[data-theme="light"] {
+:root,
+:root[data-theme='light'] {
   color-scheme: light;
   --bg: #ffffff;
   --bg-lite: #dfdfdf;
@@ -48,7 +49,7 @@
 }
 
 /* Dark (Tabby "dark") */
-:root[data-theme="dark"] {
+:root[data-theme='dark'] {
   color-scheme: dark;
   --bg: #131313;
   --bg-lite: #202020;

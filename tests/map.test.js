@@ -9,13 +9,18 @@ const rects = [
 describe('computeMapLayout', () => {
   it('scales bounding box of all presets into the canvas with padding', () => {
     const l = computeMapLayout(rects, 640, 280);
-    const totalW = 2880, totalH = 1240; // 1920+960 wide; 200+1040 tall
+    const totalW = 2880,
+      totalH = 1240; // 1920+960 wide; 200+1040 tall
     expect(l.scale).toBeCloseTo(Math.min((640 - 32) / totalW, (280 - 32) / totalH));
     expect(l.boxes).toHaveLength(2);
     expect(l.boxes[0]).toMatchObject({ x: expect.any(Number), w: expect.any(Number) });
   });
   it('handles negative coordinates (monitor left of primary)', () => {
-    const l = computeMapLayout([{ id: 'c', left: -2560, top: -300, width: 2560, height: 1440 }], 640, 280);
+    const l = computeMapLayout(
+      [{ id: 'c', left: -2560, top: -300, width: 2560, height: 1440 }],
+      640,
+      280,
+    );
     expect(l.boxes[0].x).toBeGreaterThanOrEqual(0);
     expect(l.boxes[0].x + l.boxes[0].w).toBeLessThanOrEqual(640);
   });

@@ -1,4 +1,5 @@
 import { buildWindowMenu, buildLinkMenu, buildTabMenu, createMenuTree } from './menus.js';
+import { generalPresets } from './zones.js';
 
 export const WINDOW_CONTEXTS = ['page', 'frame', 'action', 'tools_menu'];
 
@@ -35,7 +36,11 @@ export async function refreshMenus({ browser, store, menus }) {
   const linkTree = buildLinkMenu({ presets });
   const { windows, tabsByWindow } = await snapshotWindowsAndTabs(browser);
   const tabTree = buildTabMenu({
-    windows, tabsByWindow, presets, sourceWindowId: null, sourceTabId: null,
+    windows,
+    tabsByWindow,
+    presets,
+    sourceWindowId: null,
+    sourceTabId: null,
   });
 
   const flatWindow = getFlattenedTree(windowTree);
@@ -61,4 +66,19 @@ export async function refreshMenus({ browser, store, menus }) {
   }
   // Force a rebuild on the next event if anything failed.
   lastSignature = allOk ? signature : null;
+}
+
+// First-run experience: seed 5 general presets anchored to the current
+// window's geometry, only when the store is completely empty.
+export async function seedDefaultsIfEmpty({ browser, store }) {
+  if ((await store.all()).length > 0) return null;
+  const win = await browser.windows.getCurrent();
+  if (!Number.isFinite(win.left) || !Number.isFinite(win.width)) return null;
+  const bounds = { left: win.left, top: win.top, width: win.width, height: win.height };
+  const ids = [];
+  for (const p of generalPresets(bounds, () => `seed-${Math.random().toString(36).slice(2, 8)}`)) {
+    await store.save(p);
+    ids.push(p.id);
+  }
+  return ids;
 }

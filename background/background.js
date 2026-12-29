@@ -1,6 +1,6 @@
 import { PresetStore } from './preset-store.js';
 import { handleMenuClick } from './actions.js';
-import { refreshMenus } from './background-core.js';
+import { refreshMenus, seedDefaultsIfEmpty } from './background-core.js';
 
 const browser = globalThis.browser ?? globalThis.chrome;
 // Firefox's canonical permission name is "menus"; contextMenus is the Chrome
@@ -10,12 +10,15 @@ const menusApi = browser.menus ?? browser.contextMenus;
 const store = new PresetStore(browser.storage.local);
 
 function notify(message) {
-  browser.notifications.create({
-    type: 'basic',
-    iconUrl: browser.runtime.getURL('icons/icon.svg'),
-    title: 'MonitorMaster',
-    message,
-  });
+  console.info(`MonitorMaster: ${message}`); // fallback channel (hardened profiles)
+  browser.notifications
+    .create({
+      type: 'basic',
+      iconUrl: browser.runtime.getURL('icons/icon.svg'),
+      title: 'MonitorMaster',
+      message,
+    })
+    .catch?.(() => {});
 }
 
 let debounce = null;
@@ -24,10 +27,17 @@ function scheduleRefresh() {
   debounce = setTimeout(() => refreshMenus({ browser, store, menus: menusApi }), 200);
 }
 
-for (const ev of [browser.tabs.onCreated, browser.tabs.onRemoved,
-  browser.tabs.onMoved, browser.tabs.onAttached, browser.tabs.onDetached,
-  browser.tabs.onActivated, browser.windows.onCreated, browser.windows.onRemoved,
-  browser.windows.onFocusChanged]) {
+for (const ev of [
+  browser.tabs.onCreated,
+  browser.tabs.onRemoved,
+  browser.tabs.onMoved,
+  browser.tabs.onAttached,
+  browser.tabs.onDetached,
+  browser.tabs.onActivated,
+  browser.windows.onCreated,
+  browser.windows.onRemoved,
+  browser.windows.onFocusChanged,
+]) {
   ev.addListener(scheduleRefresh);
 }
 
@@ -42,7 +52,8 @@ if (menusApi) {
     const id = info.menuItemId;
     // Guard: if the clicked tab is itself the menu target (menu slightly stale),
     // skip instead of moving onto itself.
-    if (id.startsWith('mm-mtw-tab-') && tab && Number(id.slice('mm-mtw-tab-'.length)) === tab.id) return;
+    if (id.startsWith('mm-mtw-tab-') && tab && Number(id.slice('mm-mtw-tab-'.length)) === tab.id)
+      return;
     handleMenuClick(id, { ...info, tabId: info.tabId ?? tab?.id }, { browser, store, notify });
   });
 } else {
@@ -50,7 +61,14 @@ if (menusApi) {
 }
 
 browser.runtime.onStartup.addListener(scheduleRefresh);
-browser.runtime.onInstalled.addListener(scheduleRefresh);
+browser.runtime.onInstalled.addListener(async () => {
+  const seeded = await seedDefaultsIfEmpty({ browser, store }).catch(() => null);
+  if (seeded)
+    notify(
+      'Welcome! 5 general presets were created from this window. Right-click a tab or page to start.',
+    );
+  scheduleRefresh();
+});
 // Note: the manager is an action popup (manifest default_popup); action.onClicked
 // never fires while a popup is set, so no handler is registered here.
 

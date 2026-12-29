@@ -1,0 +1,26 @@
+Attribution and provenance notes
+================================
+
+This project is 100% AI-generated (planned, implemented, tested and reviewed
+by LLM agents under human direction).
+
+Design references
+-----------------
+The visual design language draws on two existing Firefox extensions:
+
+1. Winger - A Window Manager (Lionel Wong)
+   https://addons.mozilla.org/firefox/addon/winger/
+   Source: https://github.com/l10nelw/winger  (GPL-3.0)
+   The options page layout was modeled after Winger's preferences UI:
+   fieldset/legend grouping, system font stack, help-text style. Only
+   uncopyrightable style elements (colors, spacing ideas, general structure)
+   were referenced; no source code was copied.
+
+2. Tabby Window Tab Manager (Bill K)
+   https://addons.mozilla.org/firefox/addon/tabby-window-tab-manager/
+   Source: https://github.com/Bill13579/tabby  (MPL-2.0)
+   shared/tokens.css uses the same color VALUES as Tabby's theming.css
+   (e.g. #3592fc, #b6d2ff, #131313) and similar token names. Color values
+   are not copyrightable; the CSS in this project is written from scratch.
+
+No code, CSS file, or asset was copied verbatim from either project.

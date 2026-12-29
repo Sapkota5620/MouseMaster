@@ -1,51 +1,63 @@
 <!doctype html>
 <html lang="en">
-<head>
-  <meta charset="utf-8">
-  <title>MonitorMaster — Windows</title>
-  <link rel="stylesheet" href="../shared/tokens.css">
-  <link rel="stylesheet" href="manager.css">
-</head>
-<body>
-  <header>
-    <div class="top-btns">
-      <button id="btn-new-window" title="New window (first preset)" aria-label="New window">🗗＋</button>
-      <button id="btn-open-options" title="Manage presets" aria-label="Presets">⚙</button>
-    </div>
-    <input id="search" type="search" placeholder="Search Tabs" aria-label="Search tabs">
-  </header>
-  <main id="windows"></main>
-  <template id="tpl-window">
-    <section class="window-entry">
-      <div class="window-header">
-        <img class="wfav" alt="">
-        <span class="wtitle"></span>
-        <select class="preset-select" title="Move window to preset">
+  <head>
+    <meta charset="utf-8" />
+    <title>MonitorMaster — Windows</title>
+    <link rel="stylesheet" href="../shared/tokens.css" />
+    <link rel="stylesheet" href="manager.css" />
+  </head>
+  <body>
+    <header>
+      <div class="top-btns">
+        <button id="btn-new-window" title="New window (first preset)" aria-label="New window">
+          🗗＋
+        </button>
+        <button id="btn-open-options" title="Manage presets" aria-label="Presets">⚙</button>
+      </div>
+      <input id="search" type="search" placeholder="Search Tabs" aria-label="Search tabs" />
+    </header>
+    <main id="windows"></main>
+    <template id="tpl-window">
+      <section class="window-entry">
+        <div class="window-header">
+          <img class="wfav" alt="" />
+          <span class="wtitle"></span>
+          <select class="preset-select" title="Move window to preset">
+            <option value="">→</option>
+          </select>
+          <button class="close-window" title="Close window">
+            <svg viewBox="0 0 12 12" width="11" height="11" aria-hidden="true">
+              <path
+                d="M1 1 L11 11 M11 1 L1 11"
+                stroke="currentColor"
+                stroke-width="2.2"
+                stroke-linecap="round"
+              />
+            </svg>
+          </button>
+        </div>
+        <ul class="tabs"></ul>
+      </section>
+    </template>
+    <template id="tpl-tab">
+      <li class="tab-entry">
+        <img class="fav" alt="" />
+        <span class="tlabel"></span>
+        <select class="win-select" title="Move tab to window">
           <option value="">→</option>
         </select>
-        <button class="close-window" title="Close window">
-          <svg viewBox="0 0 12 12" width="11" height="11" aria-hidden="true">
-            <path d="M1 1 L11 11 M11 1 L1 11" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+        <button class="close-tab" title="Close tab">
+          <svg viewBox="0 0 12 12" width="9" height="9" aria-hidden="true">
+            <path
+              d="M1 1 L11 11 M11 1 L1 11"
+              stroke="currentColor"
+              stroke-width="2.4"
+              stroke-linecap="round"
+            />
           </svg>
         </button>
-      </div>
-      <ul class="tabs"></ul>
-    </section>
-  </template>
-  <template id="tpl-tab">
-    <li class="tab-entry">
-      <img class="fav" alt="">
-      <span class="tlabel"></span>
-      <select class="win-select" title="Move tab to window">
-        <option value="">→</option>
-      </select>
-      <button class="close-tab" title="Close tab">
-        <svg viewBox="0 0 12 12" width="9" height="9" aria-hidden="true">
-          <path d="M1 1 L11 11 M11 1 L1 11" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>
-        </svg>
-      </button>
-    </li>
-  </template>
-  <script type="module" src="manager.js"></script>
-</body>
+      </li>
+    </template>
+    <script type="module" src="manager.js"></script>
+  </body>
 </html>

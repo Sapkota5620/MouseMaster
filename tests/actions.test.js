@@ -4,10 +4,15 @@ import { PresetStore } from '../background/preset-store.js';
 import { memoryStorage, fakeBrowser } from './fakes.js';
 
 function deps(over = {}) {
-  const browser = over.browser ?? fakeBrowser({
-    windows: [{ id: 1, left: 0, top: 0, width: 1280, height: 1024, focused: true }],
-    tabs: [{ id: 55, windowId: 2, index: 2 }, { id: 42, windowId: 1, index: 0 }],
-  });
+  const browser =
+    over.browser ??
+    fakeBrowser({
+      windows: [{ id: 1, left: 0, top: 0, width: 1280, height: 1024, focused: true }],
+      tabs: [
+        { id: 55, windowId: 2, index: 2 },
+        { id: 42, windowId: 1, index: 0 },
+      ],
+    });
   const store = over.store ?? new PresetStore(memoryStorage());
   const notify = over.notify ?? vi.fn();
   return { deps: { browser, store, notify }, browser, store, notify };
@@ -54,7 +59,13 @@ describe('handleMenuClick routing', () => {
     const { deps: d, browser, store } = deps();
     await handleMenuClick('mm-create-current', {}, d);
     const saved = await store.all();
-    expect(saved[0]).toMatchObject({ left: 0, top: 0, width: 1280, height: 1024, offset: { x: 0, y: 0 } });
+    expect(saved[0]).toMatchObject({
+      left: 0,
+      top: 0,
+      width: 1280,
+      height: 1024,
+      offset: { x: 0, y: 0 },
+    });
     expect(browser.calls.created[0]).toMatchObject({ left: 0, top: 0 });
   });
   it('mm-move-<preset> updates current window geometry', async () => {
@@ -62,7 +73,8 @@ describe('handleMenuClick routing', () => {
     const p = await withPreset(store);
     await handleMenuClick(`mm-move-${p.id}`, { windowId: 1 }, d);
     expect(browser.calls.updated[0]).toEqual({
-      windowId: 1, params: { left: 100, top: 50, width: 800, height: 600 },
+      windowId: 1,
+      params: { left: 100, top: 50, width: 800, height: 600 },
     });
   });
   it('mm-mtw-win-<id> appends clicked tab to window', async () => {
@@ -107,7 +119,9 @@ describe('handleMenuClick routing', () => {
   });
   it('API errors are caught and notified (stale window)', async () => {
     const { deps: d, notify } = deps();
-    d.browser.tabs.move = async () => { throw new Error('No such window'); };
+    d.browser.tabs.move = async () => {
+      throw new Error('No such window');
+    };
     await handleMenuClick('mm-mtw-win-99', { tabId: 1 }, d);
     expect(notify).toHaveBeenCalledWith(expect.stringContaining('No such window'));
   });
@@ -117,4 +131,3 @@ describe('handleMenuClick routing', () => {
     expect(notify).toHaveBeenCalledWith(expect.stringContaining('properties of undefined'));
   });
 });
-

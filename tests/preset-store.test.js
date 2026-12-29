@@ -1,7 +1,12 @@
 import { describe, it, expect } from 'vitest';
 import {
-  validatePreset, normalizePreset, captureFromWindow, toWindowCreateParams,
-  toWindowUpdateParams, PresetStore, suggestPresetName,
+  validatePreset,
+  normalizePreset,
+  captureFromWindow,
+  toWindowCreateParams,
+  toWindowUpdateParams,
+  PresetStore,
+  suggestPresetName,
 } from '../background/preset-store.js';
 import { memoryStorage } from './fakes.js';
 
@@ -10,7 +15,9 @@ describe('validatePreset', () => {
     expect(validatePreset({ name: 'A', left: 0, top: 0, width: 800, height: 600 }).ok).toBe(true);
   });
   it('accepts negative coordinates', () => {
-    expect(validatePreset({ name: 'A', left: -1920, top: -100, width: 800, height: 600 }).ok).toBe(true);
+    expect(validatePreset({ name: 'A', left: -1920, top: -100, width: 800, height: 600 }).ok).toBe(
+      true,
+    );
   });
   it('rejects missing name and non-finite coords', () => {
     const r = validatePreset({ name: ' ', left: NaN, top: 0, width: 800, height: 600 });
@@ -31,8 +38,12 @@ describe('normalizePreset', () => {
   });
   it('rounds nested offset coordinates', () => {
     const p = normalizePreset({
-      name: 'A', left: 10, top: 20, width: 800, height: 600,
-      offset: { x: 10.6, y: 20.3 }
+      name: 'A',
+      left: 10,
+      top: 20,
+      width: 800,
+      height: 600,
+      offset: { x: 10.6, y: 20.3 },
     });
     expect(p.offset).toEqual({ x: 11, y: 20 });
   });
@@ -42,7 +53,11 @@ describe('captureFromWindow', () => {
   it('stores offset equal to window origin', () => {
     const p = captureFromWindow({ left: 1920, top: 0, width: 1920, height: 1080 }, 'M2 full');
     expect(p).toMatchObject({
-      name: 'M2 full', left: 1920, top: 0, width: 1920, height: 1080,
+      name: 'M2 full',
+      left: 1920,
+      top: 0,
+      width: 1920,
+      height: 1080,
       offset: { x: 1920, y: 0 },
     });
   });
@@ -58,10 +73,15 @@ describe('param converters', () => {
   const p = { id: 'x', name: 'n', left: 10, top: 20, width: 300, height: 400, offset: null };
   it('create params carry url and type', () => {
     expect(toWindowCreateParams(p, 'https://a.b')).toEqual({
-      url: 'https://a.b', left: 10, top: 20, width: 300, height: 400, type: 'normal',
+      url: 'https://a.b',
+      left: 10,
+      top: 20,
+      width: 300,
+      height: 400,
+      type: 'normal',
     });
   });
-  it("create params OMIT url entirely when empty (windows.create with empty url breaks in Firefox)", () => {
+  it('create params OMIT url entirely when empty (windows.create with empty url breaks in Firefox)', () => {
     const params = toWindowCreateParams(p);
     expect('url' in params).toBe(false);
     expect(params).toMatchObject({ left: 10, top: 20, type: 'normal' });
@@ -90,6 +110,8 @@ describe('PresetStore', () => {
   });
   it('rejects invalid presets', async () => {
     const store = new PresetStore(memoryStorage());
-    await expect(store.save({ name: '', left: 0, top: 0, width: 800, height: 600 })).rejects.toThrow(/Invalid preset/);
+    await expect(
+      store.save({ name: '', left: 0, top: 0, width: 800, height: 600 }),
+    ).rejects.toThrow(/Invalid preset/);
   });
 });

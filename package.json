@@ -1,14 +1,27 @@
 {
   "name": "monitor-master",
   "private": true,
-  "version": "0.2.0",
+  "version": "0.3.0",
   "type": "module",
   "scripts": {
     "test": "vitest run",
     "lint": "web-ext lint",
-    "start": "web-ext run --source-dir ."
+    "start": "web-ext run --source-dir .",
+    "lint:js": "eslint .",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "coverage": "vitest run --coverage",
+    "build": "web-ext build",
+    "sign": "web-ext sign",
+    "version:set": "node scripts/set-version.js"
   },
   "devDependencies": {
+    "@eslint/js": "^9.39.5",
+    "@vitest/coverage-v8": "^2.1.9",
+    "eslint": "^9.39.5",
+    "globals": "^17.15.1",
+    "jsdom": "^31.3.0",
+    "prettier": "^3.10.3",
     "vitest": "^2.1.8",
     "web-ext": "^8.4.0"
   },
@@ -16,7 +29,17 @@
     "ignoreFiles": [
       "tests/**",
       "docs/**",
-      ".superpowers/**"
+      ".superpowers/**",
+      "scripts/**",
+      ".github/**",
+      "*.md",
+      "LICENSE",
+      "NOTICE",
+      ".prettierrc.json",
+      ".editorconfig",
+      "eslint.config.js",
+      "vitest.config.js",
+      "coverage/**"
     ]
   }
 }

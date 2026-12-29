@@ -1,6 +1,12 @@
 import { describe, it, expect } from 'vitest';
-import { LAYOUTS, layoutZones, presetsFromLayout, generalPresets, rectFromPoints } from '../background/zones.js';
-import { computeMapLayout, canvasToScreen, hitTest } from '../options/map.js';
+import {
+  LAYOUTS,
+  layoutZones,
+  presetsFromLayout,
+  generalPresets,
+  rectFromPoints,
+} from '../background/zones.js';
+import { computeMapLayout, canvasToScreen } from '../options/map.js';
 
 const bounds = { left: 0, top: 0, width: 1920, height: 1080 };
 
@@ -11,7 +17,8 @@ describe('layoutZones', () => {
       expect(zones).toHaveLength(l.zoneCount);
       let area = 0;
       for (const z of zones) {
-        for (const k of ['left', 'top', 'width', 'height']) expect(Number.isInteger(z[k])).toBe(true);
+        for (const k of ['left', 'top', 'width', 'height'])
+          expect(Number.isInteger(z[k])).toBe(true);
         expect(z.left).toBeGreaterThanOrEqual(0);
         expect(z.top).toBeGreaterThanOrEqual(0);
         expect(z.left + z.width).toBeLessThanOrEqual(1920);
@@ -62,8 +69,13 @@ describe('generalPresets', () => {
   it('returns exactly 5 valid presets (Full + halves + thirds) anchored to bounds', () => {
     const ps = generalPresets({ left: 100, top: 50, width: 1920, height: 1080 }, () => 'g');
     expect(ps).toHaveLength(5);
-    expect(ps.map((p) => p.name)).toEqual(
-      ['Full', 'Left half', 'Right half', 'Left 2/3', 'Right 1/3']);
+    expect(ps.map((p) => p.name)).toEqual([
+      'Full',
+      'Left half',
+      'Right half',
+      'Left 2/3',
+      'Right 1/3',
+    ]);
     for (const p of ps) {
       expect(p.offset).toEqual({ x: 100, y: 50 });
       expect(p.left).toBeGreaterThanOrEqual(100);
@@ -72,15 +84,20 @@ describe('generalPresets', () => {
       expect(p.height).toBe(1080);
     }
     // Left 2/3 + Right 1/3 tile the full width
-    const l = ps.find((p) => p.name === 'Left 2/3'), r = ps.find((p) => p.name === 'Right 1/3');
+    const l = ps.find((p) => p.name === 'Left 2/3'),
+      r = ps.find((p) => p.name === 'Right 1/3');
     expect(r.left).toBe(l.left + l.width);
   });
 });
 
 describe('rectFromPoints', () => {
   it('normalizes reversed drags', () => {
-    expect(rectFromPoints({ x: 100, y: 200 }, { x: 40, y: 50 }))
-      .toEqual({ left: 40, top: 50, width: 60, height: 150 });
+    expect(rectFromPoints({ x: 100, y: 200 }, { x: 40, y: 50 })).toEqual({
+      left: 40,
+      top: 50,
+      width: 60,
+      height: 150,
+    });
   });
 });
 
@@ -91,12 +108,21 @@ describe('map coordinate round-trip', () => {
     const p = canvasToScreen(layout, layout.pad, layout.pad);
     expect(Math.round(p.x)).toBe(0);
     expect(Math.round(p.y)).toBe(0);
-    const far = canvasToScreen(layout, layout.pad + 1920 * layout.scale, layout.pad + 1080 * layout.scale);
+    const far = canvasToScreen(
+      layout,
+      layout.pad + 1920 * layout.scale,
+      layout.pad + 1080 * layout.scale,
+    );
     expect(Math.round(far.x)).toBe(1920);
     expect(Math.round(far.y)).toBe(1080);
   });
   it('empty presets + explicit bounds anchors to bounds', () => {
-    const layout = computeMapLayout([], 640, 280, 16, { left: 1920, top: 0, width: 3840, height: 1200 });
+    const layout = computeMapLayout([], 640, 280, 16, {
+      left: 1920,
+      top: 0,
+      width: 3840,
+      height: 1200,
+    });
     expect(layout.offsetX).toBe(1920);
     const p = canvasToScreen(layout, layout.pad, layout.pad);
     expect(Math.round(p.x)).toBe(1920);
@@ -115,7 +141,13 @@ describe('map coordinate round-trip', () => {
       expect(box.y + box.h).toBeLessThanOrEqual(280 + 0.001);
     }
     // preset left of primary (negative coords) also stays visible
-    const l2 = computeMapLayout([{ id: 'c', left: -2560, top: 0, width: 2560, height: 1440 }, ...rects], 640, 280, 16, bounds);
+    const l2 = computeMapLayout(
+      [{ id: 'c', left: -2560, top: 0, width: 2560, height: 1440 }, ...rects],
+      640,
+      280,
+      16,
+      bounds,
+    );
     expect(l2.offsetX).toBeLessThanOrEqual(-2560);
     expect(l2.boxes.find((b) => b.id === 'c').x).toBeGreaterThanOrEqual(0);
   });

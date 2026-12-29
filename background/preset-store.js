@@ -30,7 +30,10 @@ export function normalizePreset(p) {
 export function captureFromWindow(win, name) {
   return normalizePreset({
     name,
-    left: win.left, top: win.top, width: win.width, height: win.height,
+    left: win.left,
+    top: win.top,
+    width: win.width,
+    height: win.height,
     offset: { x: Math.round(win.left), y: Math.round(win.top) },
   });
 }
@@ -42,7 +45,10 @@ export function suggestPresetName(count, win) {
 export function toWindowCreateParams(preset, url = '') {
   const params = {
     type: 'normal',
-    left: preset.left, top: preset.top, width: preset.width, height: preset.height,
+    left: preset.left,
+    top: preset.top,
+    width: preset.width,
+    height: preset.height,
   };
   // Firefox windows.create({url: ''}) yields a jumbled/blank tab — omit the
   // key entirely when there is no real URL so the default new-tab page loads.

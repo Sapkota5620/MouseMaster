@@ -25,15 +25,18 @@
 ### Task 1: Project scaffold (manifest, package, icons)
 
 **Files:**
+
 - Create: `package.json`, `.gitignore`, `manifest.json`, `icons/icon.svg`, `vitest.config.js`
 
 **Interfaces:**
+
 - Consumes: nothing.
 - Produces: npm scripts `test` / `lint` / `start`; directory layout the later tasks assume (`background/`, `options/`, `manager/`, `tests/`).
 
 - [ ] **Step 1: Write the config files**
 
 `package.json`:
+
 ```json
 {
   "name": "monitor-master",
@@ -53,12 +56,14 @@
 ```
 
 `.gitignore`:
+
 ```
 node_modules/
 web-ext-artifacts/
 ```
 
 `manifest.json`:
+
 ```json
 {
   "manifest_version": 3,
@@ -80,6 +85,7 @@ web-ext-artifacts/
 ```
 
 `vitest.config.js`:
+
 ```js
 export default {
   test: { environment: 'node', include: ['tests/**/*.test.js'] },
@@ -87,6 +93,7 @@ export default {
 ```
 
 `icons/icon.svg`:
+
 ```svg
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48">
   <rect x="2" y="6" width="26" height="18" rx="2" fill="#0a84ff"/>
@@ -103,15 +110,25 @@ Expected: exit 0, `node_modules/` created.
 - [ ] **Step 3: Temporary entry points so web-ext lint passes**
 
 Create `background/background.js` (replaced in Task 5):
+
 ```js
 // Temporary scaffold entry point. Replaced by Task 5.
 console.log('MonitorMaster background loaded');
 ```
 
 Create empty placeholder dirs with real files later; web-ext only needs files referenced by the manifest to exist, so also create `options/options.html`:
+
 ```html
-<!doctype html><html><head><meta charset="utf-8"><title>MonitorMaster Options</title></head>
-<body><p>Loading… (implemented in Task 6)</p></body></html>
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <title>MonitorMaster Options</title>
+  </head>
+  <body>
+    <p>Loading… (implemented in Task 6)</p>
+  </body>
+</html>
 ```
 
 - [ ] **Step 4: Verify lint and test runner**
@@ -133,9 +150,11 @@ git commit -m "chore: scaffold MV3 extension (manifest, web-ext, vitest, icons)"
 ### Task 2: preset-store — pure preset logic + persistence
 
 **Files:**
+
 - Create: `background/preset-store.js`, `tests/fakes.js`, `tests/preset-store.test.js`
 
 **Interfaces:**
+
 - Consumes: nothing.
 - Produces (imported by Tasks 3–8):
   - `validatePreset(p) -> { ok: boolean, errors: string[] }`
@@ -152,6 +171,7 @@ git commit -m "chore: scaffold MV3 extension (manifest, web-ext, vitest, icons)"
 - [ ] **Step 1: Write the failing tests**
 
 `tests/fakes.js`:
+
 ```js
 // Minimal in-memory clone of browser.storage.local.
 export function memoryStorage(init = {}) {
@@ -160,9 +180,7 @@ export function memoryStorage(init = {}) {
     async get(keys) {
       if (keys === undefined || keys === null) return structuredClone(data);
       const list =
-        typeof keys === 'string' ? [keys]
-        : Array.isArray(keys) ? keys
-        : Object.keys(keys);
+        typeof keys === 'string' ? [keys] : Array.isArray(keys) ? keys : Object.keys(keys);
       const out = {};
       for (const k of list) if (k in data) out[k] = structuredClone(data[k]);
       return out;
@@ -170,18 +188,26 @@ export function memoryStorage(init = {}) {
     async set(obj) {
       for (const [k, v] of Object.entries(obj)) data[k] = structuredClone(v);
     },
-    async remove(key) { delete data[key]; },
+    async remove(key) {
+      delete data[key];
+    },
     _dump: () => structuredClone(data),
   };
 }
 ```
 
 `tests/preset-store.test.js`:
+
 ```js
 import { describe, it, expect } from 'vitest';
 import {
-  validatePreset, normalizePreset, captureFromWindow, toWindowCreateParams,
-  toWindowUpdateParams, PresetStore, suggestPresetName,
+  validatePreset,
+  normalizePreset,
+  captureFromWindow,
+  toWindowCreateParams,
+  toWindowUpdateParams,
+  PresetStore,
+  suggestPresetName,
 } from '../background/preset-store.js';
 import { memoryStorage } from './fakes.js';
 
@@ -190,7 +216,9 @@ describe('validatePreset', () => {
     expect(validatePreset({ name: 'A', left: 0, top: 0, width: 800, height: 600 }).ok).toBe(true);
   });
   it('accepts negative coordinates', () => {
-    expect(validatePreset({ name: 'A', left: -1920, top: -100, width: 800, height: 600 }).ok).toBe(true);
+    expect(validatePreset({ name: 'A', left: -1920, top: -100, width: 800, height: 600 }).ok).toBe(
+      true,
+    );
   });
   it('rejects missing name and non-finite coords', () => {
     const r = validatePreset({ name: ' ', left: NaN, top: 0, width: 800, height: 600 });
@@ -215,7 +243,11 @@ describe('captureFromWindow', () => {
   it('stores offset equal to window origin', () => {
     const p = captureFromWindow({ left: 1920, top: 0, width: 1920, height: 1080 }, 'M2 full');
     expect(p).toMatchObject({
-      name: 'M2 full', left: 1920, top: 0, width: 1920, height: 1080,
+      name: 'M2 full',
+      left: 1920,
+      top: 0,
+      width: 1920,
+      height: 1080,
       offset: { x: 1920, y: 0 },
     });
   });
@@ -231,7 +263,12 @@ describe('param converters', () => {
   const p = { id: 'x', name: 'n', left: 10, top: 20, width: 300, height: 400, offset: null };
   it('create params carry url and type', () => {
     expect(toWindowCreateParams(p, 'https://a.b')).toEqual({
-      url: 'https://a.b', left: 10, top: 20, width: 300, height: 400, type: 'normal',
+      url: 'https://a.b',
+      left: 10,
+      top: 20,
+      width: 300,
+      height: 400,
+      type: 'normal',
     });
   });
   it('update params exclude url/type', () => {
@@ -258,7 +295,9 @@ describe('PresetStore', () => {
   });
   it('rejects invalid presets', async () => {
     const store = new PresetStore(memoryStorage());
-    await expect(store.save({ name: '', left: 0, top: 0, width: 800, height: 600 })).rejects.toThrow(/Invalid preset/);
+    await expect(
+      store.save({ name: '', left: 0, top: 0, width: 800, height: 600 }),
+    ).rejects.toThrow(/Invalid preset/);
   });
 });
 ```
@@ -303,7 +342,10 @@ export function normalizePreset(p) {
 export function captureFromWindow(win, name) {
   return normalizePreset({
     name,
-    left: win.left, top: win.top, width: win.width, height: win.height,
+    left: win.left,
+    top: win.top,
+    width: win.width,
+    height: win.height,
     offset: { x: Math.round(win.left), y: Math.round(win.top) },
   });
 }
@@ -314,8 +356,12 @@ export function suggestPresetName(count, win) {
 
 export function toWindowCreateParams(preset, url = '') {
   return {
-    url, type: 'normal',
-    left: preset.left, top: preset.top, width: preset.width, height: preset.height,
+    url,
+    type: 'normal',
+    left: preset.left,
+    top: preset.top,
+    width: preset.width,
+    height: preset.height,
   };
 }
 
@@ -370,9 +416,11 @@ git commit -m "feat: preset store with validation, capture and persistence"
 ### Task 3: menus — pure menu-tree builders
 
 **Files:**
+
 - Create: `background/menus.js`, `tests/menus.test.js`
 
 **Interfaces:**
+
 - Consumes: `Preset` shape from Task 2 (read-only).
 - Produces:
   - `MenuItem = { id, title, contexts?: string[], children?: MenuItem[] }`
@@ -385,13 +433,28 @@ git commit -m "feat: preset store with validation, capture and persistence"
 - [ ] **Step 1: Write the failing tests**
 
 `tests/menus.test.js`:
+
 ```js
 import { describe, it, expect } from 'vitest';
-import { buildWindowMenu, buildLinkMenu, buildTabMenu, createMenuTree, shorten } from '../background/menus.js';
+import {
+  buildWindowMenu,
+  buildLinkMenu,
+  buildTabMenu,
+  createMenuTree,
+  shorten,
+} from '../background/menus.js';
 
 const presets = [
   { id: 'p1', name: 'Monitor 1 — left', left: 0, top: 0, width: 960, height: 1040, offset: null },
-  { id: 'p2', name: 'Monitor 2 — full', left: 1920, top: 0, width: 1920, height: 1080, offset: { x: 1920, y: 0 } },
+  {
+    id: 'p2',
+    name: 'Monitor 2 — full',
+    left: 1920,
+    top: 0,
+    width: 1920,
+    height: 1080,
+    offset: { x: 1920, y: 0 },
+  },
 ];
 
 describe('buildWindowMenu', () => {
@@ -399,8 +462,15 @@ describe('buildWindowMenu', () => {
     const tree = buildWindowMenu({ presets, contexts: ['page', 'frame', 'action', 'tools_menu'] });
     expect(tree.contexts).toEqual(['page', 'frame', 'action', 'tools_menu']);
     const byId = Object.fromEntries(tree.children.map((c) => [c.id, c]));
-    expect(byId['mm-create'].children.map((c) => c.id)).toEqual(['mm-create-p1', 'mm-create-p2', 'mm-create-current']);
-    expect(byId['mm-move'].children.map((c) => c.title)).toEqual(['Monitor 1 — left', 'Monitor 2 — full']);
+    expect(byId['mm-create'].children.map((c) => c.id)).toEqual([
+      'mm-create-p1',
+      'mm-create-p2',
+      'mm-create-current',
+    ]);
+    expect(byId['mm-move'].children.map((c) => c.title)).toEqual([
+      'Monitor 1 — left',
+      'Monitor 2 — full',
+    ]);
     expect(byId['mm-open-manager'].title).toContain('Current Windows');
   });
 });
@@ -422,13 +492,25 @@ describe('buildTabMenu', () => {
   const tabsByWindow = {
     1: [{ id: 11, windowId: 1, title: 'Tab A', pinned: false, url: 'https://a.example' }],
     2: [
-      { id: 21, windowId: 2, title: 'Pinned Tab with a very long title that must be shortened beyond forty characters', pinned: true, url: 'https://b.example' },
+      {
+        id: 21,
+        windowId: 2,
+        title: 'Pinned Tab with a very long title that must be shortened beyond forty characters',
+        pinned: true,
+        url: 'https://b.example',
+      },
       { id: 22, windowId: 2, title: 'Tab B2', pinned: false, url: 'https://c.example' },
     ],
     3: [],
   };
   it('skips source window, non-normal windows, and the source tab', () => {
-    const tree = buildTabMenu({ windows, tabsByWindow, presets, sourceWindowId: 2, sourceTabId: 22 });
+    const tree = buildTabMenu({
+      windows,
+      tabsByWindow,
+      presets,
+      sourceWindowId: 2,
+      sourceTabId: 22,
+    });
     const move = tree.children.find((c) => c.id === 'mm-move-tab');
     const winIds = move.children.filter((c) => c.id.startsWith('mm-mtw-win-')).map((c) => c.id);
     expect(winIds).toEqual(['mm-mtw-win-1']);
@@ -437,7 +519,13 @@ describe('buildTabMenu', () => {
     expect(w1.title).toContain('First window');
   });
   it('falls back to URL host when title empty, marks pinned tabs, adds New Window presets', () => {
-    const tree = buildTabMenu({ windows, tabsByWindow, presets, sourceWindowId: 1, sourceTabId: 11 });
+    const tree = buildTabMenu({
+      windows,
+      tabsByWindow,
+      presets,
+      sourceWindowId: 1,
+      sourceTabId: 11,
+    });
     const move = tree.children.find((c) => c.id === 'mm-move-tab');
     const w2 = move.children.find((c) => c.id === 'mm-mtw-win-2');
     expect(w2.title).toContain('example');
@@ -452,8 +540,13 @@ describe('createMenuTree', () => {
     const calls = [];
     const api = { create: (opts) => calls.push(opts) };
     createMenuTree(api, {
-      id: 'root', title: 'R', contexts: ['page'],
-      children: [{ id: 'a', title: 'A', children: [{ id: 'a1', title: 'A1' }] }, { id: 'b', title: 'B' }],
+      id: 'root',
+      title: 'R',
+      contexts: ['page'],
+      children: [
+        { id: 'a', title: 'A', children: [{ id: 'a1', title: 'A1' }] },
+        { id: 'b', title: 'B' },
+      ],
     });
     expect(calls).toEqual([
       { id: 'root', title: 'R', contexts: ['page'], parentId: undefined },
@@ -491,7 +584,11 @@ export function shorten(str, max = 42) {
 }
 
 function hostLabel(url) {
-  try { return new URL(url).host; } catch { return shorten(url, 24); }
+  try {
+    return new URL(url).host;
+  } catch {
+    return shorten(url, 24);
+  }
 }
 
 export function buildWindowMenu({ presets, contexts }) {
@@ -589,10 +686,12 @@ git commit -m "feat: pure context-menu tree builders and recursive registration"
 ### Task 4: actions — click router + window/tab operations
 
 **Files:**
+
 - Create: `background/actions.js`, `tests/actions.test.js`
 - Modify: `tests/fakes.js` (append `fakeBrowser`)
 
 **Interfaces:**
+
 - Consumes: `PresetStore`, `captureFromWindow`, `suggestPresetName`, `toWindowCreateParams`, `toWindowUpdateParams` (Task 2). Menu id prefixes (Task 3).
 - Produces:
   - `sanitizeUrl(url) -> string` (`''` when not allowed)
@@ -603,6 +702,7 @@ git commit -m "feat: pure context-menu tree builders and recursive registration"
 - [ ] **Step 1: Write the failing tests**
 
 Append to `tests/fakes.js`:
+
 ```js
 // Minimal fake of the browser.* namespaces used by background/actions.js.
 export function fakeBrowser({ windows = [], tabs = [], nextId = 100 } = {}) {
@@ -617,8 +717,10 @@ export function fakeBrowser({ windows = [], tabs = [], nextId = 100 } = {}) {
     state,
     windows: {
       async getCurrent() {
-        return state.windows.find((w) => w.focused) ?? state.windows[0]
-          ?? { id: 1, left: 0, top: 0, width: 1280, height: 1024 };
+        return (
+          state.windows.find((w) => w.focused) ??
+          state.windows[0] ?? { id: 1, left: 0, top: 0, width: 1280, height: 1024 }
+        );
       },
       async get(windowId) {
         const w = state.windows.find((x) => x.id === windowId);
@@ -653,6 +755,7 @@ export function fakeBrowser({ windows = [], tabs = [], nextId = 100 } = {}) {
 ```
 
 `tests/actions.test.js`:
+
 ```js
 import { describe, it, expect, vi } from 'vitest';
 import { handleMenuClick, sanitizeUrl, openManager } from '../background/actions.js';
@@ -660,10 +763,12 @@ import { PresetStore } from '../background/preset-store.js';
 import { memoryStorage, fakeBrowser } from './fakes.js';
 
 function deps(over = {}) {
-  const browser = over.browser ?? fakeBrowser({
-    windows: [{ id: 1, left: 0, top: 0, width: 1280, height: 1024, focused: true }],
-    tabs: [{ id: 55, windowId: 2, index: 2 }],
-  });
+  const browser =
+    over.browser ??
+    fakeBrowser({
+      windows: [{ id: 1, left: 0, top: 0, width: 1280, height: 1024, focused: true }],
+      tabs: [{ id: 55, windowId: 2, index: 2 }],
+    });
   const store = over.store ?? new PresetStore(memoryStorage());
   const notify = over.notify ?? vi.fn();
   return { deps: { browser, store, notify }, browser, store, notify };
@@ -709,7 +814,13 @@ describe('handleMenuClick routing', () => {
     const { deps: d, browser, store } = deps();
     await handleMenuClick('mm-create-current', {}, d);
     const saved = await store.all();
-    expect(saved[0]).toMatchObject({ left: 0, top: 0, width: 1280, height: 1024, offset: { x: 0, y: 0 } });
+    expect(saved[0]).toMatchObject({
+      left: 0,
+      top: 0,
+      width: 1280,
+      height: 1024,
+      offset: { x: 0, y: 0 },
+    });
     expect(browser.calls.created[0]).toMatchObject({ left: 0, top: 0 });
   });
   it('mm-move-<preset> updates current window geometry', async () => {
@@ -717,7 +828,8 @@ describe('handleMenuClick routing', () => {
     const p = await withPreset(store);
     await handleMenuClick(`mm-move-${p.id}`, { windowId: 1 }, d);
     expect(browser.calls.updated[0]).toEqual({
-      windowId: 1, params: { left: 100, top: 50, width: 800, height: 600 },
+      windowId: 1,
+      params: { left: 100, top: 50, width: 800, height: 600 },
     });
   });
   it('mm-mtw-win-<id> appends clicked tab to window', async () => {
@@ -755,7 +867,9 @@ describe('handleMenuClick routing', () => {
   });
   it('API errors are caught and notified (stale window)', async () => {
     const { deps: d, notify } = deps();
-    d.browser.tabs.move = async () => { throw new Error('No such window'); };
+    d.browser.tabs.move = async () => {
+      throw new Error('No such window');
+    };
     await handleMenuClick('mm-mtw-win-99', { tabId: 1 }, d);
     expect(notify).toHaveBeenCalledWith(expect.stringContaining('No such window'));
   });
@@ -768,7 +882,9 @@ describe('handleMenuClick routing', () => {
 
 describe('openManager reuse', () => {
   it('second call focuses existing manager window instead of opening another', async () => {
-    const browser = fakeBrowser({ windows: [{ id: 1, left: 0, top: 0, width: 800, height: 600, focused: true }] });
+    const browser = fakeBrowser({
+      windows: [{ id: 1, left: 0, top: 0, width: 800, height: 600, focused: true }],
+    });
     await openManager(browser);
     const created = browser.calls.created.length;
     await openManager(browser);
@@ -787,8 +903,10 @@ Expected: FAIL — module `../background/actions.js` not found.
 
 ```js
 import {
-  captureFromWindow, suggestPresetName,
-  toWindowCreateParams, toWindowUpdateParams,
+  captureFromWindow,
+  suggestPresetName,
+  toWindowCreateParams,
+  toWindowUpdateParams,
 } from './preset-store.js';
 
 export const MANAGER_PATH = 'manager/manager.html';
@@ -833,8 +951,7 @@ export async function handleMenuClick(id, info, deps) {
   const { browser, store } = deps;
   const notify = deps.notify ?? ((m) => console.warn(m));
   try {
-    const currentWindowId = async () =>
-      info.windowId ?? (await browser.windows.getCurrent()).id;
+    const currentWindowId = async () => info.windowId ?? (await browser.windows.getCurrent()).id;
 
     if (id === 'mm-open-manager') return openManager(browser);
 
@@ -860,7 +977,8 @@ export async function handleMenuClick(id, info, deps) {
       await browser.windows.create({ ...toWindowCreateParams(preset), url: safeUrl });
       return;
     }
-    if (id.startsWith('mm-move-')) { // window presets; parents & mm-move-tab-* handled below
+    if (id.startsWith('mm-move-')) {
+      // window presets; parents & mm-move-tab-* handled below
       const presetId = id.slice('mm-move-'.length);
       if (!presetId || presetId.startsWith('tab')) return; // inert parents
       const preset = await store.get(presetId);
@@ -869,7 +987,10 @@ export async function handleMenuClick(id, info, deps) {
       return;
     }
     if (id.startsWith('mm-mtw-win-')) {
-      await browser.tabs.move(info.tabId, { windowId: Number(id.slice('mm-mtw-win-'.length)), index: -1 });
+      await browser.tabs.move(info.tabId, {
+        windowId: Number(id.slice('mm-mtw-win-'.length)),
+        index: -1,
+      });
       return;
     }
     if (id.startsWith('mm-mtw-tab-')) {
@@ -909,16 +1030,19 @@ git commit -m "feat: menu click router with window/tab actions, manager launcher
 ### Task 5: background wiring (menu rebuild + event glue)
 
 **Files:**
+
 - Create: `background/background.js` (replaces Task 1 placeholder), `tests/integration.test.js`
 - (No new pure logic — glue only, so the test covers the rebuild pipeline with fakes.)
 
 **Interfaces:**
+
 - Consumes: everything from Tasks 2–4.
 - Produces: working extension behavior; Task 6/7 (options, manager) rely only on storage keys.
 
 - [ ] **Step 1: Write the failing integration test**
 
 `tests/integration.test.js` — exercises `refreshMenus`, the function that glues store + snapshot + builders:
+
 ```js
 import { describe, it, expect, vi } from 'vitest';
 import { refreshMenus } from '../background/background-core.js';
@@ -928,20 +1052,30 @@ import { memoryStorage } from './fakes.js';
 function fakeMenusApi() {
   const created = [];
   let removed = 0;
-  return { created, get removed() { return removed; },
-    removeAll: async () => { removed += 1; },
-    create: (opts) => created.push(opts) };
+  return {
+    created,
+    get removed() {
+      return removed;
+    },
+    removeAll: async () => {
+      removed += 1;
+    },
+    create: (opts) => created.push(opts),
+  };
 }
 
 const browser = {
-  windows: { getAll: async () => [
-    { id: 1, type: 'normal', title: 'W1' },
-    { id: 2, type: 'normal', title: 'W2' },
-  ] },
+  windows: {
+    getAll: async () => [
+      { id: 1, type: 'normal', title: 'W1' },
+      { id: 2, type: 'normal', title: 'W2' },
+    ],
+  },
   tabs: {
-    query: async ({ windowId }) => windowId === 1
-      ? [{ id: 11, windowId: 1, title: 'T1', url: 'https://a.example', pinned: false }]
-      : [{ id: 21, windowId: 2, title: 'T2', url: 'https://b.example', pinned: true }],
+    query: async ({ windowId }) =>
+      windowId === 1
+        ? [{ id: 11, windowId: 1, title: 'T1', url: 'https://a.example', pinned: false }]
+        : [{ id: 21, windowId: 2, title: 'T2', url: 'https://b.example', pinned: true }],
   },
 };
 
@@ -953,15 +1087,31 @@ it('rebuilds all three menu trees: window, link, tab', async () => {
   expect(menus.removed).toBe(1);
   const ids = menus.created.map((c) => c.id);
   const [preset] = await store.all();
-  expect(ids).toEqual(expect.arrayContaining([
-    'mm-win-root', `mm-create-${preset.id}`, 'mm-create-current',
-    `mm-move-${preset.id}`, 'mm-link-root', 'mm-link', `mm-link-${preset.id}`,
-    'mm-tab-root', 'mm-move-tab', 'mm-mtw-win-1', 'mm-mtw-win-2',
-    'mm-mtw-tab-11', 'mm-mtw-tab-21', 'mm-mtw-new',
-  ]));
+  expect(ids).toEqual(
+    expect.arrayContaining([
+      'mm-win-root',
+      `mm-create-${preset.id}`,
+      'mm-create-current',
+      `mm-move-${preset.id}`,
+      'mm-link-root',
+      'mm-link',
+      `mm-link-${preset.id}`,
+      'mm-tab-root',
+      'mm-move-tab',
+      'mm-mtw-win-1',
+      'mm-mtw-win-2',
+      'mm-mtw-tab-11',
+      'mm-mtw-tab-21',
+      'mm-mtw-new',
+    ]),
+  );
   // contexts wired correctly
-  expect(menus.created.find((c) => c.id === 'mm-win-root').contexts)
-    .toEqual(['page', 'frame', 'action', 'tools_menu']);
+  expect(menus.created.find((c) => c.id === 'mm-win-root').contexts).toEqual([
+    'page',
+    'frame',
+    'action',
+    'tools_menu',
+  ]);
   expect(menus.created.find((c) => c.id === 'mm-tab-root').contexts).toEqual(['tab']);
 });
 ```
@@ -991,9 +1141,16 @@ export async function refreshMenus({ browser, store, menus }) {
   createMenuTree(menus, buildWindowMenu({ presets, contexts: WINDOW_CONTEXTS }));
   createMenuTree(menus, buildLinkMenu({ presets }));
   const { windows, tabsByWindow } = await snapshotWindowsAndTabs(browser);
-  createMenuTree(menus, buildTabMenu({
-    windows, tabsByWindow, presets, sourceWindowId: null, sourceTabId: null,
-  }));
+  createMenuTree(
+    menus,
+    buildTabMenu({
+      windows,
+      tabsByWindow,
+      presets,
+      sourceWindowId: null,
+      sourceTabId: null,
+    }),
+  );
 }
 ```
 
@@ -1027,10 +1184,18 @@ function scheduleRefresh() {
   debounce = setTimeout(() => refreshMenus({ browser, store, menus: browser.menus }), 200);
 }
 
-for (const ev of [browser.tabs.onUpdated, browser.tabs.onCreated, browser.tabs.onRemoved,
-  browser.tabs.onMoved, browser.tabs.onAttached, browser.tabs.onDetached,
-  browser.tabs.onActivated, browser.windows.onCreated, browser.windows.onRemoved,
-  browser.windows.onFocusChanged]) {
+for (const ev of [
+  browser.tabs.onUpdated,
+  browser.tabs.onCreated,
+  browser.tabs.onRemoved,
+  browser.tabs.onMoved,
+  browser.tabs.onAttached,
+  browser.tabs.onDetached,
+  browser.tabs.onActivated,
+  browser.windows.onCreated,
+  browser.windows.onRemoved,
+  browser.windows.onFocusChanged,
+]) {
   ev.addListener(scheduleRefresh);
 }
 
@@ -1038,7 +1203,8 @@ browser.menus.onClicked.addListener((info, tab) => {
   const id = info.menuItemId;
   // Guard: if the clicked tab is itself the menu target (menu slightly stale),
   // skip instead of moving onto itself.
-  if (id.startsWith('mm-mtw-tab-') && tab && Number(id.slice('mm-mtw-tab-'.length)) === tab.id) return;
+  if (id.startsWith('mm-mtw-tab-') && tab && Number(id.slice('mm-mtw-tab-'.length)) === tab.id)
+    return;
   handleMenuClick(id, { ...info, tabId: info.tabId ?? tab?.id }, { browser, store, notify });
 });
 
@@ -1073,10 +1239,12 @@ git commit -m "feat: background wiring — menu rebuild, click dispatch, notific
 ### Task 6: options page — preset management UI
 
 **Files:**
+
 - Create: `options/options.html`, `options/options.css`, `options/options.js`
 - (Replaces the Task 1 placeholder `options/options.html`.)
 
 **Interfaces:**
+
 - Consumes: `PresetStore`, `captureFromWindow`, `suggestPresetName`, `validatePreset` (Task 2).
 - Produces: nothing imported by later tasks; screen-map module (`options/map.js`) is created in Task 7 and imported here.
 
@@ -1085,77 +1253,169 @@ git commit -m "feat: background wiring — menu rebuild, click dispatch, notific
 ```html
 <!doctype html>
 <html lang="en">
-<head>
-  <meta charset="utf-8">
-  <title>MonitorMaster Options</title>
-  <link rel="stylesheet" href="options.css">
-</head>
-<body>
-  <main>
-    <h1>Window Position Presets</h1>
-    <section id="preview-section">
-      <h2>Screen Map</h2>
-      <canvas id="map" width="640" height="280"></canvas>
-      <p class="hint">Bounding box inferred from saved presets — no system
-        information is read. Click a rectangle to edit it.</p>
-    </section>
-    <section>
-      <h2>Presets</h2>
-      <ul id="preset-list" aria-label="Saved presets"></ul>
-      <p id="empty-state" hidden>No presets yet. Create one below or use
-        “Use Current Position” from the extension menu.</p>
-      <form id="preset-form">
-        <label>Name <input id="f-name" type="text" required></label>
-        <div class="grid">
-          <label>Left <input id="f-left" type="number"></label>
-          <label>Top <input id="f-top" type="number"></label>
-          <label>Width <input id="f-width" type="number" min="100"></label>
-          <label>Height <input id="f-height" type="number" min="100"></label>
-        </div>
-        <p class="hint" id="f-offset-note"></p>
-        <div class="actions">
-          <button type="button" id="btn-capture">Use current window position</button>
-          <button type="submit" id="btn-save">Save preset</button>
-          <button type="button" id="btn-new">New / clear</button>
-          <button type="button" id="btn-delete" hidden>Delete</button>
-        </div>
-        <p id="form-error" class="error" role="alert"></p>
-      </form>
-    </section>
-  </main>
-  <script type="module" src="options.js"></script>
-</body>
+  <head>
+    <meta charset="utf-8" />
+    <title>MonitorMaster Options</title>
+    <link rel="stylesheet" href="options.css" />
+  </head>
+  <body>
+    <main>
+      <h1>Window Position Presets</h1>
+      <section id="preview-section">
+        <h2>Screen Map</h2>
+        <canvas id="map" width="640" height="280"></canvas>
+        <p class="hint">
+          Bounding box inferred from saved presets — no system information is read. Click a
+          rectangle to edit it.
+        </p>
+      </section>
+      <section>
+        <h2>Presets</h2>
+        <ul id="preset-list" aria-label="Saved presets"></ul>
+        <p id="empty-state" hidden>
+          No presets yet. Create one below or use “Use Current Position” from the extension menu.
+        </p>
+        <form id="preset-form">
+          <label>Name <input id="f-name" type="text" required /></label>
+          <div class="grid">
+            <label>Left <input id="f-left" type="number" /></label>
+            <label>Top <input id="f-top" type="number" /></label>
+            <label>Width <input id="f-width" type="number" min="100" /></label>
+            <label>Height <input id="f-height" type="number" min="100" /></label>
+          </div>
+          <p class="hint" id="f-offset-note"></p>
+          <div class="actions">
+            <button type="button" id="btn-capture">Use current window position</button>
+            <button type="submit" id="btn-save">Save preset</button>
+            <button type="button" id="btn-new">New / clear</button>
+            <button type="button" id="btn-delete" hidden>Delete</button>
+          </div>
+          <p id="form-error" class="error" role="alert"></p>
+        </form>
+      </section>
+    </main>
+    <script type="module" src="options.js"></script>
+  </body>
 </html>
 ```
 
 `options/options.css`:
+
 ```css
-:root { color-scheme: light dark; --accent: #0a84ff; --line: color-mix(in srgb, currentColor 20%, transparent); }
-body { font: 14px/1.5 system-ui; margin: 0; }
-main { max-width: 900px; margin: 0 auto; padding: 1.5rem; }
-h1 { font-size: 1.4rem; } h2 { font-size: 1.05rem; margin-top: 1.5rem; }
-canvas { width: 100%; height: auto; border: 1px solid var(--line); border-radius: 8px; background: canvastext; opacity: .95; }
-.hint { opacity: .65; font-size: .85rem; }
-#preset-list { list-style: none; padding: 0; display: grid; gap: .5rem; }
-.preset { display: flex; flex-wrap: wrap; gap: .75rem; align-items: center;
-  border: 1px solid var(--line); border-radius: 8px; padding: .6rem .8rem; }
-.preset .coords { font-family: ui-monospace, monospace; opacity: .8; }
-.preset .offset { font-size: .75rem; border: 1px solid var(--line); border-radius: 999px; padding: 0 .5rem; }
-.preset button { margin-left: .25rem; }
-form { border-top: 1px solid var(--line); margin-top: 1rem; padding-top: 1rem; }
-label { display: inline-flex; flex-direction: column; gap: .2rem; margin-right: .75rem; }
-label input { width: 9rem; }
-.grid { display: flex; flex-wrap: wrap; gap: .5rem; margin: .75rem 0; }
-.actions { display: flex; gap: .5rem; flex-wrap: wrap; }
-.error { color: #d70022; min-height: 1.2em; }
-button { background: var(--accent); color: #fff; border: 0; border-radius: 6px; padding: .45rem .8rem; cursor: pointer; }
-button.secondary { background: transparent; color: inherit; border: 1px solid var(--line); }
+:root {
+  color-scheme: light dark;
+  --accent: #0a84ff;
+  --line: color-mix(in srgb, currentColor 20%, transparent);
+}
+body {
+  font: 14px/1.5 system-ui;
+  margin: 0;
+}
+main {
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 1.5rem;
+}
+h1 {
+  font-size: 1.4rem;
+}
+h2 {
+  font-size: 1.05rem;
+  margin-top: 1.5rem;
+}
+canvas {
+  width: 100%;
+  height: auto;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: canvastext;
+  opacity: 0.95;
+}
+.hint {
+  opacity: 0.65;
+  font-size: 0.85rem;
+}
+#preset-list {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  gap: 0.5rem;
+}
+.preset {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  align-items: center;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 0.6rem 0.8rem;
+}
+.preset .coords {
+  font-family: ui-monospace, monospace;
+  opacity: 0.8;
+}
+.preset .offset {
+  font-size: 0.75rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 0 0.5rem;
+}
+.preset button {
+  margin-left: 0.25rem;
+}
+form {
+  border-top: 1px solid var(--line);
+  margin-top: 1rem;
+  padding-top: 1rem;
+}
+label {
+  display: inline-flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  margin-right: 0.75rem;
+}
+label input {
+  width: 9rem;
+}
+.grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 0.75rem 0;
+}
+.actions {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+.error {
+  color: #d70022;
+  min-height: 1.2em;
+}
+button {
+  background: var(--accent);
+  color: #fff;
+  border: 0;
+  border-radius: 6px;
+  padding: 0.45rem 0.8rem;
+  cursor: pointer;
+}
+button.secondary {
+  background: transparent;
+  color: inherit;
+  border: 1px solid var(--line);
+}
 ```
 
 - [ ] **Step 2: Write `options/options.js`**
 
 ```js
-import { PresetStore, captureFromWindow, suggestPresetName, validatePreset } from '../background/preset-store.js';
+import {
+  PresetStore,
+  captureFromWindow,
+  suggestPresetName,
+  validatePreset,
+} from '../background/preset-store.js';
 
 const browser = globalThis.browser ?? globalThis.chrome;
 const store = new PresetStore(browser.storage.local);
@@ -1169,7 +1429,9 @@ function renderForm(p = null) {
   $('f-top').value = p?.top ?? '';
   $('f-width').value = p?.width ?? '';
   $('f-height').value = p?.height ?? '';
-  $('f-offset-note').textContent = p?.offset ? `Monitor offset captured: ${p.offset.x}, ${p.offset.y}` : '';
+  $('f-offset-note').textContent = p?.offset
+    ? `Monitor offset captured: ${p.offset.x}, ${p.offset.y}`
+    : '';
   $('btn-delete').hidden = !editingId;
 }
 
@@ -1177,20 +1439,26 @@ async function renderList() {
   const presets = await store.all();
   $('empty-state').hidden = presets.length > 0;
   const ul = $('preset-list');
-  ul.replaceChildren(...presets.map((p) => {
-    const li = document.createElement('li');
-    li.className = 'preset';
-    const title = document.createElement('strong'); title.textContent = p.name;
-    const coords = document.createElement('span'); coords.className = 'coords';
-    coords.textContent = `${p.left}, ${p.top} — ${p.width}×${p.height}`;
-    const badge = document.createElement('span'); badge.className = 'offset';
-    badge.textContent = p.offset ? `offset ${p.offset.x},${p.offset.y}` : 'manual';
-    const edit = document.createElement('button');
-    edit.className = 'secondary'; edit.textContent = 'Edit';
-    edit.onclick = () => renderForm(p);
-    li.append(title, coords, badge, edit);
-    return li;
-  }));
+  ul.replaceChildren(
+    ...presets.map((p) => {
+      const li = document.createElement('li');
+      li.className = 'preset';
+      const title = document.createElement('strong');
+      title.textContent = p.name;
+      const coords = document.createElement('span');
+      coords.className = 'coords';
+      coords.textContent = `${p.left}, ${p.top} — ${p.width}×${p.height}`;
+      const badge = document.createElement('span');
+      badge.className = 'offset';
+      badge.textContent = p.offset ? `offset ${p.offset.x},${p.offset.y}` : 'manual';
+      const edit = document.createElement('button');
+      edit.className = 'secondary';
+      edit.textContent = 'Edit';
+      edit.onclick = () => renderForm(p);
+      li.append(title, coords, badge, edit);
+      return li;
+    }),
+  );
   const { drawMap } = await import('./map.js'); // created in Task 7; guarded below
   drawMap?.(presets, $('map'), renderForm);
 }
@@ -1201,11 +1469,16 @@ $('preset-form').addEventListener('submit', async (e) => {
   const draft = {
     id: editingId ?? undefined,
     name: $('f-name').value,
-    left: Number($('f-left').value), top: Number($('f-top').value),
-    width: Number($('f-width').value), height: Number($('f-height').value),
+    left: Number($('f-left').value),
+    top: Number($('f-top').value),
+    width: Number($('f-width').value),
+    height: Number($('f-height').value),
   };
   const v = validatePreset(draft);
-  if (!v.ok) { $('form-error').textContent = v.errors.join(' · '); return; }
+  if (!v.ok) {
+    $('form-error').textContent = v.errors.join(' · ');
+    return;
+  }
   // keep previous offset when editing a captured preset
   const prev = editingId ? await store.get(editingId) : null;
   draft.offset = prev?.offset ?? null;
@@ -1226,11 +1499,15 @@ $('btn-delete').addEventListener('click', async () => {
 $('btn-capture').addEventListener('click', async () => {
   const win = await browser.windows.getCurrent();
   if (!Number.isFinite(win.left)) {
-    $('form-error').textContent = 'Firefox did not report a position for this window — cannot capture.';
+    $('form-error').textContent =
+      'Firefox did not report a position for this window — cannot capture.';
     return;
   }
   const count = (await store.all()).length;
-  renderForm({ ...captureFromWindow(win, suggestPresetName(count, win)), id: editingId ?? undefined });
+  renderForm({
+    ...captureFromWindow(win, suggestPresetName(count, win)),
+    id: editingId ?? undefined,
+  });
 });
 
 await renderList();
@@ -1253,10 +1530,12 @@ git commit -m "feat: options page with preset CRUD and current-position capture"
 ### Task 7: options screen-map preview
 
 **Files:**
+
 - Create: `options/map.js`, `tests/map.test.js`
 - Modify: `options/options.html` (none needed — canvas already present), `options/options.js` (already imports `./map.js` dynamically)
 
 **Interfaces:**
+
 - Consumes: `Preset[]`.
 - Produces:
   - `computeMapLayout(rects, canvasW, canvasH, pad = 16) -> { scale, offsetX, offsetY, boxes }` where `rects = [{id,left,top,width,height}]` and `boxes = [{id, x, y, w, h, preset}]` (canvas px)
@@ -1266,6 +1545,7 @@ git commit -m "feat: options page with preset CRUD and current-position capture"
 - [ ] **Step 1: Write the failing tests**
 
 `tests/map.test.js`:
+
 ```js
 import { describe, it, expect } from 'vitest';
 import { computeMapLayout, hitTest } from '../options/map.js';
@@ -1278,13 +1558,18 @@ const rects = [
 describe('computeMapLayout', () => {
   it('scales bounding box of all presets into the canvas with padding', () => {
     const l = computeMapLayout(rects, 640, 280);
-    const totalW = 2880, totalH = 1280; // 1920+960 wide; 200+1040 tall
+    const totalW = 2880,
+      totalH = 1280; // 1920+960 wide; 200+1040 tall
     expect(l.scale).toBeCloseTo(Math.min((640 - 32) / totalW, (280 - 32) / totalH));
     expect(l.boxes).toHaveLength(2);
     expect(l.boxes[0]).toMatchObject({ x: expect.any(Number), w: expect.any(Number) });
   });
   it('handles negative coordinates (monitor left of primary)', () => {
-    const l = computeMapLayout([{ id: 'c', left: -2560, top: -300, width: 2560, height: 1440 }], 640, 280);
+    const l = computeMapLayout(
+      [{ id: 'c', left: -2560, top: -300, width: 2560, height: 1440 }],
+      640,
+      280,
+    );
     expect(l.boxes[0].x).toBeGreaterThanOrEqual(0);
     expect(l.boxes[0].x + l.boxes[0].w).toBeLessThanOrEqual(640);
   });
@@ -1360,7 +1645,8 @@ export function drawMap(presets, canvas, onSelect) {
   }
   canvas.onclick = (ev) => {
     const rect = canvas.getBoundingClientRect();
-    const sx = canvas.width / rect.width, sy = canvas.height / rect.height;
+    const sx = canvas.width / rect.width,
+      sy = canvas.height / rect.height;
     const hit = hitTest(boxes, (ev.clientX - rect.left) * sx, (ev.clientY - rect.top) * sy);
     if (hit) onSelect(hit.preset);
   };
@@ -1388,9 +1674,11 @@ git commit -m "feat: options screen-map preview with hit-testing selection"
 ### Task 8: manager window — live window/tab overview UI
 
 **Files:**
+
 - Create: `manager/manager.html`, `manager/manager.css`, `manager/manager.js`, `manager/model.js`, `tests/manager-model.test.js`
 
 **Interfaces:**
+
 - Consumes: `PresetStore` (Task 2), `toWindowUpdateParams` (Task 2).
 - Produces:
   - `buildModel(windows, tabsByWindow) -> [{ id, title, activeTab, tabCount, left, top, width, height, tabs }]` (pure, tested)
@@ -1399,6 +1687,7 @@ git commit -m "feat: options screen-map preview with hit-testing selection"
 - [ ] **Step 1: Write the failing model tests**
 
 `tests/manager-model.test.js`:
+
 ```js
 import { describe, it, expect } from 'vitest';
 import { buildModel } from '../manager/model.js';
@@ -1410,10 +1699,36 @@ const windows = [
 ];
 const tabsByWindow = {
   1: [
-    { id: 11, windowId: 1, index: 0, title: 'Pinned', url: 'https://p.example', pinned: true, active: false },
-    { id: 12, windowId: 1, index: 1, title: 'Active here', url: 'https://a.example', pinned: false, active: true },
+    {
+      id: 11,
+      windowId: 1,
+      index: 0,
+      title: 'Pinned',
+      url: 'https://p.example',
+      pinned: true,
+      active: false,
+    },
+    {
+      id: 12,
+      windowId: 1,
+      index: 1,
+      title: 'Active here',
+      url: 'https://a.example',
+      pinned: false,
+      active: true,
+    },
   ],
-  2: [{ id: 21, windowId: 2, index: 0, title: '', url: 'https://b.example', pinned: false, active: true }],
+  2: [
+    {
+      id: 21,
+      windowId: 2,
+      index: 0,
+      title: '',
+      url: 'https://b.example',
+      pinned: false,
+      active: true,
+    },
+  ],
   3: [],
 };
 
@@ -1440,7 +1755,11 @@ Expected: FAIL — `../manager/model.js` not found.
 ```js
 function label(tab) {
   if (tab.title?.trim()) return tab.title.trim();
-  try { return new URL(tab.url).host; } catch { return tab.url || '(empty)'; }
+  try {
+    return new URL(tab.url).host;
+  } catch {
+    return tab.url || '(empty)';
+  }
 }
 
 export function buildModel(windows, tabsByWindow) {
@@ -1448,14 +1767,24 @@ export function buildModel(windows, tabsByWindow) {
     .filter((w) => w.type === 'normal')
     .map((w) => {
       const tabs = (tabsByWindow[w.id] ?? []).map((t) => ({
-        id: t.id, index: t.index, title: t.title, url: t.url,
-        pinned: !!t.pinned, active: !!t.active, label: label(t),
+        id: t.id,
+        index: t.index,
+        title: t.title,
+        url: t.url,
+        pinned: !!t.pinned,
+        active: !!t.active,
+        label: label(t),
       }));
       const activeTab = tabs.find((t) => t.active) ?? tabs[0] ?? { label: '(no tabs)' };
       return {
-        id: w.id, title: w.title || `Window ${w.id}`,
-        activeTab, tabCount: tabs.length,
-        left: w.left, top: w.top, width: w.width, height: w.height,
+        id: w.id,
+        title: w.title || `Window ${w.id}`,
+        activeTab,
+        tabCount: tabs.length,
+        left: w.left,
+        top: w.top,
+        width: w.width,
+        height: w.height,
         tabs,
       };
     });
@@ -1467,66 +1796,135 @@ Run `npx vitest run tests/manager-model.test.js` → PASS.
 - [ ] **Step 4: Implement `manager/manager.html` + `manager/manager.css`**
 
 `manager/manager.html`:
+
 ```html
 <!doctype html>
 <html lang="en">
-<head>
-  <meta charset="utf-8">
-  <title>MonitorMaster — Windows</title>
-  <link rel="stylesheet" href="manager.css">
-</head>
-<body>
-  <header>
-    <h1>Current Windows</h1>
-    <button id="btn-open-options" class="secondary">Manage presets…</button>
-    <button id="btn-new-window">New Window</button>
-  </header>
-  <ul id="windows"></ul>
-  <template id="tpl-window">
-    <li class="window">
-      <div class="row head">
-        <strong class="wtitle"></strong>
-        <span class="coords"></span>
-        <span class="count"></span>
+  <head>
+    <meta charset="utf-8" />
+    <title>MonitorMaster — Windows</title>
+    <link rel="stylesheet" href="manager.css" />
+  </head>
+  <body>
+    <header>
+      <h1>Current Windows</h1>
+      <button id="btn-open-options" class="secondary">Manage presets…</button>
+      <button id="btn-new-window">New Window</button>
+    </header>
+    <ul id="windows"></ul>
+    <template id="tpl-window">
+      <li class="window">
+        <div class="row head">
+          <strong class="wtitle"></strong>
+          <span class="coords"></span>
+          <span class="count"></span>
+          <span class="spacer"></span>
+          <button class="focus secondary">Focus</button>
+          <label class="move-to"
+            >Move to
+            <select class="preset-select">
+              <option value="">— preset —</option>
+            </select></label
+          >
+          <button class="close secondary">Close</button>
+          <button class="expand secondary">Tabs ▾</button>
+        </div>
+        <ul class="tabs" hidden></ul>
+      </li>
+    </template>
+    <template id="tpl-tab">
+      <li class="row tab">
+        <span class="dot"></span><span class="tlabel"></span>
         <span class="spacer"></span>
         <button class="focus secondary">Focus</button>
-        <label class="move-to">Move to <select class="preset-select"><option value="">— preset —</option></select></label>
-        <button class="close secondary">Close</button>
-        <button class="expand secondary">Tabs ▾</button>
-      </div>
-      <ul class="tabs" hidden></ul>
-    </li>
-  </template>
-  <template id="tpl-tab">
-    <li class="row tab">
-      <span class="dot"></span><span class="tlabel"></span>
-      <span class="spacer"></span>
-      <button class="focus secondary">Focus</button>
-      <label class="move-to">Move to window <select class="win-select"></select></label>
-    </li>
-  </template>
-  <script type="module" src="manager.js"></script>
-</body>
+        <label class="move-to"
+          >Move to window
+          <select class="win-select"></select
+        ></label>
+      </li>
+    </template>
+    <script type="module" src="manager.js"></script>
+  </body>
 </html>
 ```
 
 `manager/manager.css`:
+
 ```css
-:root { color-scheme: light dark; --accent: #0a84ff; --line: color-mix(in srgb, currentColor 20%, transparent); }
-body { font: 14px/1.5 system-ui; margin: 0; }
-header { display: flex; align-items: baseline; gap: 1rem; padding: 1rem 1.25rem; border-bottom: 1px solid var(--line); }
-h1 { font-size: 1.2rem; margin: 0; }
-button { background: var(--accent); color: #fff; border: 0; border-radius: 6px; padding: .35rem .7rem; cursor: pointer; }
-button.secondary { background: transparent; color: inherit; border: 1px solid var(--line); }
-ul { list-style: none; padding: 0; margin: 0; }
-.window { border-bottom: 1px solid var(--line); padding: .6rem 1.25rem; }
-.row { display: flex; align-items: center; gap: .75rem; }
-.row.tab { padding-left: 1.5rem; }
-.spacer { flex: 1; }
-.coords, .count { font-family: ui-monospace, monospace; opacity: .7; font-size: .85rem; }
-.dot { width: .5rem; height: .5rem; border-radius: 50%; background: var(--accent); flex: none; }
-.tabs { margin-top: .5rem; display: grid; gap: .35rem; }
-select { max-width: 26rem; }
+:root {
+  color-scheme: light dark;
+  --accent: #0a84ff;
+  --line: color-mix(in srgb, currentColor 20%, transparent);
+}
+body {
+  font: 14px/1.5 system-ui;
+  margin: 0;
+}
+header {
+  display: flex;
+  align-items: baseline;
+  gap: 1rem;
+  padding: 1rem 1.25rem;
+  border-bottom: 1px solid var(--line);
+}
+h1 {
+  font-size: 1.2rem;
+  margin: 0;
+}
+button {
+  background: var(--accent);
+  color: #fff;
+  border: 0;
+  border-radius: 6px;
+  padding: 0.35rem 0.7rem;
+  cursor: pointer;
+}
+button.secondary {
+  background: transparent;
+  color: inherit;
+  border: 1px solid var(--line);
+}
+ul {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+.window {
+  border-bottom: 1px solid var(--line);
+  padding: 0.6rem 1.25rem;
+}
+.row {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+.row.tab {
+  padding-left: 1.5rem;
+}
+.spacer {
+  flex: 1;
+}
+.coords,
+.count {
+  font-family: ui-monospace, monospace;
+  opacity: 0.7;
+  font-size: 0.85rem;
+}
+.dot {
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+  background: var(--accent);
+  flex: none;
+}
+.tabs {
+  margin-top: 0.5rem;
+  display: grid;
+  gap: 0.35rem;
+}
+select {
+  max-width: 26rem;
+}
 ```
 
 - [ ] **Step 5: Implement `manager/manager.js`**
@@ -1550,65 +1948,86 @@ async function snapshot() {
   return buildModel(windows, tabsByWindow);
 }
 
-function el(tpl, cls, sel) { return tpl.content.querySelector(sel ?? `.${cls}`); }
+function el(tpl, cls, sel) {
+  return tpl.content.querySelector(sel ?? `.${cls}`);
+}
 
 async function render() {
   const model = await snapshot();
   presets = await store.all();
   const otherWindows = (id) => model.filter((w) => w.id !== id);
-  $windows.replaceChildren(...model.map((w) => {
-    const li = tplWindow.content.querySelector('li').cloneNode(true);
-    li.querySelector('.wtitle').textContent = w.title;
-    li.querySelector('.coords').textContent = `${w.left},${w.top} — ${w.width}×${w.height}`;
-    li.querySelector('.count').textContent = `${w.tabCount} tabs`;
-    const sel = li.querySelector('.preset-select');
-    for (const p of presets) sel.append(new Option(p.name, p.id));
-    li.querySelector('.focus').onclick = () => browser.windows.update(w.id, { focused: true });
-    li.querySelector('.close').onclick = () => browser.windows.remove(w.id);
-    sel.onchange = async () => {
-      const p = presets.find((x) => x.id === sel.value);
-      if (p) await browser.windows.update(w.id, toWindowUpdateParams(p));
-      refresh();
-    };
-    const tabsUl = li.querySelector('.tabs');
-    li.querySelector('.expand').onclick = (e) => {
-      tabsUl.hidden = !tabsUl.hidden;
-      e.target.textContent = tabsUl.hidden ? 'Tabs ▾' : 'Tabs ▴';
-    };
-    for (const t of w.tabs) {
-      const tli = tplTab.content.querySelector('li').cloneNode(true);
-      tli.querySelector('.tlabel').textContent = `${t.pinned ? '[pin] ' : ''}${t.label}`;
-      if (t.active) tli.querySelector('.dot').style.visibility = 'visible';
-      else tli.querySelector('.dot').style.visibility = 'hidden';
-      const wsel = tli.querySelector('.win-select');
-      for (const o of otherWindows(w.id)) wsel.append(new Option(`${o.title} (${o.tabCount})`, o.id));
-      wsel.onchange = async () => {
-        await browser.tabs.move(t.id, { windowId: Number(wsel.value), index: -1 });
+  $windows.replaceChildren(
+    ...model.map((w) => {
+      const li = tplWindow.content.querySelector('li').cloneNode(true);
+      li.querySelector('.wtitle').textContent = w.title;
+      li.querySelector('.coords').textContent = `${w.left},${w.top} — ${w.width}×${w.height}`;
+      li.querySelector('.count').textContent = `${w.tabCount} tabs`;
+      const sel = li.querySelector('.preset-select');
+      for (const p of presets) sel.append(new Option(p.name, p.id));
+      li.querySelector('.focus').onclick = () => browser.windows.update(w.id, { focused: true });
+      li.querySelector('.close').onclick = () => browser.windows.remove(w.id);
+      sel.onchange = async () => {
+        const p = presets.find((x) => x.id === sel.value);
+        if (p) await browser.windows.update(w.id, toWindowUpdateParams(p));
         refresh();
       };
-      tli.querySelector('.focus').onclick = async () => {
-        await browser.windows.update(w.id, { focused: true });
-        await browser.tabs.update(t.id, { active: true });
+      const tabsUl = li.querySelector('.tabs');
+      li.querySelector('.expand').onclick = (e) => {
+        tabsUl.hidden = !tabsUl.hidden;
+        e.target.textContent = tabsUl.hidden ? 'Tabs ▾' : 'Tabs ▴';
       };
-      tabsUl.append(tli);
-    }
-    return li;
-  }));
+      for (const t of w.tabs) {
+        const tli = tplTab.content.querySelector('li').cloneNode(true);
+        tli.querySelector('.tlabel').textContent = `${t.pinned ? '[pin] ' : ''}${t.label}`;
+        if (t.active) tli.querySelector('.dot').style.visibility = 'visible';
+        else tli.querySelector('.dot').style.visibility = 'hidden';
+        const wsel = tli.querySelector('.win-select');
+        for (const o of otherWindows(w.id))
+          wsel.append(new Option(`${o.title} (${o.tabCount})`, o.id));
+        wsel.onchange = async () => {
+          await browser.tabs.move(t.id, { windowId: Number(wsel.value), index: -1 });
+          refresh();
+        };
+        tli.querySelector('.focus').onclick = async () => {
+          await browser.windows.update(w.id, { focused: true });
+          await browser.tabs.update(t.id, { active: true });
+        };
+        tabsUl.append(tli);
+      }
+      return li;
+    }),
+  );
 }
 
 let timer = null;
-function refresh() { clearTimeout(timer); timer = setTimeout(render, 150); }
+function refresh() {
+  clearTimeout(timer);
+  timer = setTimeout(render, 150);
+}
 
-for (const ev of [browser.tabs.onUpdated, browser.tabs.onCreated, browser.tabs.onRemoved,
-  browser.tabs.onMoved, browser.tabs.onAttached, browser.tabs.onDetached,
-  browser.tabs.onActivated, browser.windows.onCreated, browser.windows.onRemoved,
-  browser.windows.onFocusChanged]) ev.addListener(refresh);
-browser.windows.onRemoved.addListener((id) => { if (id === browser.windows.WINDOW_ID_CURRENT) window.close(); });
+for (const ev of [
+  browser.tabs.onUpdated,
+  browser.tabs.onCreated,
+  browser.tabs.onRemoved,
+  browser.tabs.onMoved,
+  browser.tabs.onAttached,
+  browser.tabs.onDetached,
+  browser.tabs.onActivated,
+  browser.windows.onCreated,
+  browser.windows.onRemoved,
+  browser.windows.onFocusChanged,
+])
+  ev.addListener(refresh);
+browser.windows.onRemoved.addListener((id) => {
+  if (id === browser.windows.WINDOW_ID_CURRENT) window.close();
+});
 
 document.getElementById('btn-open-options').onclick = () => browser.runtime.openOptionsPage();
 document.getElementById('btn-new-window').onclick = async () => {
   const p = presets[0];
-  await browser.windows.create(p ? { url: '', left: p.left, top: p.top, width: p.width, height: p.height } : { url: '' });
+  await browser.windows.create(
+    p ? { url: '', left: p.left, top: p.top, width: p.width, height: p.height } : { url: '' },
+  );
   refresh();
 };
 
@@ -1637,9 +2056,11 @@ git commit -m "feat: manager window UI — live window/tab overview with move, f
 ### Task 9: Documentation + final verification
 
 **Files:**
+
 - Create: `README.md`, `docs/testing.md`
 
 **Interfaces:**
+
 - Consumes: the finished extension.
 - Produces: user docs + manual test matrix (spec's testing requirement).
 
@@ -1650,23 +2071,23 @@ git commit -m "feat: manager window UI — live window/tab overview with move, f
 
 Load: `npm start` (temporary profile) or about:debugging → Load Temporary Add-on.
 
-| # | Scenario | Steps | Expected |
-|---|---|---|---|
-| 1 | Single monitor spawn | Save preset 0,0,1200,1000. Page ▸ Create New Window ▸ preset | Window at top-left |
-| 2 | Dual monitor spawn | Preset 1920,0,1900,1040. Create window | Appears on monitor 2 |
-| 3 | Negative coords | Preset -1920,0,… with monitor left of primary | Appears on left monitor |
-| 4 | OS clamping | Preset 50000,50000 | Window lands clamped to edge; no crash |
-| 5 | Capture round-trip | Position window manually, action ▸ Create New Window ▸ Use Current Position; restart browser; create from that preset | Clone appears at captured position |
-| 6 | Link open | Right-click a link ▸ preset | New window at preset with that URL |
-| 7 | Blocked scheme | Right-click `javascript:` bookmarklet-style link | Blank window + notification |
-| 8 | Tab move to window | 2 windows; tab ▸ window row | Tab appended |
-| 9 | Tab move to tab | tab ▸ a specific tab row | Tab lands adjacent |
-| 10 | Pinned tab move | Drag-free move of pinned tab via menu | Allowed or notified; no ghost |
-| 11 | Tab to new window | tab ▸ New Window at… ▸ preset | Tab relocated into positioned window |
-| 12 | Stale menu | Close window W; within 200 ms click W's menu row | Notification "no longer exists"-style, no crash |
-| 13 | Internal page | Right-click page area of about:home | MonitorMaster absent from page menu; toolbar-button menu still works |
-| 14 | Persistence | Add/edit/delete presets; restart | State matches last edit |
-| 15 | Manager live refresh | Open manager; open/close tabs & windows elsewhere | List updates ≤1 s |
+| #   | Scenario             | Steps                                                                                                                 | Expected                                                             |
+| --- | -------------------- | --------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------- |
+| 1   | Single monitor spawn | Save preset 0,0,1200,1000. Page ▸ Create New Window ▸ preset                                                          | Window at top-left                                                   |
+| 2   | Dual monitor spawn   | Preset 1920,0,1900,1040. Create window                                                                                | Appears on monitor 2                                                 |
+| 3   | Negative coords      | Preset -1920,0,… with monitor left of primary                                                                         | Appears on left monitor                                              |
+| 4   | OS clamping          | Preset 50000,50000                                                                                                    | Window lands clamped to edge; no crash                               |
+| 5   | Capture round-trip   | Position window manually, action ▸ Create New Window ▸ Use Current Position; restart browser; create from that preset | Clone appears at captured position                                   |
+| 6   | Link open            | Right-click a link ▸ preset                                                                                           | New window at preset with that URL                                   |
+| 7   | Blocked scheme       | Right-click `javascript:` bookmarklet-style link                                                                      | Blank window + notification                                          |
+| 8   | Tab move to window   | 2 windows; tab ▸ window row                                                                                           | Tab appended                                                         |
+| 9   | Tab move to tab      | tab ▸ a specific tab row                                                                                              | Tab lands adjacent                                                   |
+| 10  | Pinned tab move      | Drag-free move of pinned tab via menu                                                                                 | Allowed or notified; no ghost                                        |
+| 11  | Tab to new window    | tab ▸ New Window at… ▸ preset                                                                                         | Tab relocated into positioned window                                 |
+| 12  | Stale menu           | Close window W; within 200 ms click W's menu row                                                                      | Notification "no longer exists"-style, no crash                      |
+| 13  | Internal page        | Right-click page area of about:home                                                                                   | MonitorMaster absent from page menu; toolbar-button menu still works |
+| 14  | Persistence          | Add/edit/delete presets; restart                                                                                      | State matches last edit                                              |
+| 15  | Manager live refresh | Open manager; open/close tabs & windows elsewhere                                                                     | List updates ≤1 s                                                    |
 ```
 
 - [ ] **Step 2: Write `README.md`**
@@ -1678,6 +2099,7 @@ Multi-monitor productivity for Firefox: position presets, context-menu window
 control, and a window/tab manager.
 
 ## Features
+
 - **Position presets** — global (x, y, w, h) positions you can type manually
   or capture from the current window (offset recorded to identify monitors
   without reading system screen data).
@@ -1690,12 +2112,14 @@ control, and a window/tab manager.
 - **Options page** — preset CRUD with a screen-map preview.
 
 ## Development
+
     npm install
     npm test        # vitest unit + integration tests
     npm run lint    # web-ext lint
     npm start       # run in a temporary Firefox profile
 
 ## Architecture
+
 See docs/superpowers/specs/2026-12-28-monitor-master-design.md
 
 - `background/` — MV3 event page: preset-store, menu builders, action router
@@ -1704,6 +2128,7 @@ See docs/superpowers/specs/2026-12-28-monitor-master-design.md
 - `tests/` — Vitest suites (pure modules + fake browser)
 
 ## Known limitations
+
 - Right-click is unavailable on internal pages (`about:*`) except via the
   toolbar button and Tools menu.
 - Tabs can move between windows of the same Firefox profile only (browser

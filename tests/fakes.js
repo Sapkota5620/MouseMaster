@@ -1,13 +1,11 @@
 // Minimal in-memory clone of browser.storage.local.
 export function memoryStorage(init = {}) {
-  let data = structuredClone(init);
+  const data = structuredClone(init);
   return {
     async get(keys) {
       if (keys === undefined || keys === null) return structuredClone(data);
       const list =
-        typeof keys === 'string' ? [keys]
-        : Array.isArray(keys) ? keys
-        : Object.keys(keys);
+        typeof keys === 'string' ? [keys] : Array.isArray(keys) ? keys : Object.keys(keys);
       const out = {};
       for (const k of list) if (k in data) out[k] = structuredClone(data[k]);
       return out;
@@ -15,7 +13,9 @@ export function memoryStorage(init = {}) {
     async set(obj) {
       for (const [k, v] of Object.entries(obj)) data[k] = structuredClone(v);
     },
-    async remove(key) { delete data[key]; },
+    async remove(key) {
+      delete data[key];
+    },
     _dump: () => structuredClone(data),
   };
 }
@@ -34,8 +34,10 @@ export function fakeBrowser({ windows = [], tabs = [], nextId = 100 } = {}) {
     windows: {
       WINDOW_ID_NONE: -1,
       async getCurrent() {
-        return state.windows.find((w) => w.focused) ?? state.windows[0]
-          ?? { id: 1, left: 0, top: 0, width: 1280, height: 1024 };
+        return (
+          state.windows.find((w) => w.focused) ??
+          state.windows[0] ?? { id: 1, left: 0, top: 0, width: 1280, height: 1024 }
+        );
       },
       async get(windowId) {
         const w = state.windows.find((x) => x.id === windowId);
