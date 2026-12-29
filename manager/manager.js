@@ -48,10 +48,16 @@ async function render() {
   presets = await store.all();
   const others = (id) => model.filter((w) => w.id !== id);
 
-  $windows.replaceChildren(...model.map((w, i) => {
+  const winNumber = new Map(model.map((w, idx) => [w.id, idx + 1])); // stable across filtering
+  const visible = model.filter((w) => {
+    // Hide windows whose tabs all filter out (unless the window name matches).
+    if (!query) return true;
+    return w.tabs.some(matches) || (w.title ?? '').toLowerCase().includes(query);
+  });
+  $windows.replaceChildren(...visible.map((w) => {
     const li = tplWindow.content.querySelector('section').cloneNode(true);
     li.classList.toggle('current', !!w.focused);
-    const titleParts = [`Window ${i + 1}`];
+    const titleParts = [`Window ${winNumber.get(w.id)}`];
     if (w.focused) titleParts.push('– Current');
     if (query) titleParts.push(`(${w.tabCount})`);
     li.querySelector('.wtitle').textContent = titleParts.join(' ');
@@ -88,7 +94,7 @@ async function render() {
       };
       const wsel = tli.querySelector('.win-select');
       for (const o of others(w.id)) {
-        wsel.append(new Option(`→ Window ${model.indexOf(o) + 1}`, o.id));
+        wsel.append(new Option(`→ Window ${winNumber.get(o.id)}`, o.id));
       }
       wsel.disabled = wsel.options.length < 2; // only placeholder
       wsel.onchange = async () => {

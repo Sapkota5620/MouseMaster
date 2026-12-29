@@ -4,16 +4,21 @@
 //   drag-preview rectangle, and translates pointer events to screen coords.
 
 export function computeMapLayout(rects, canvasW, canvasH, pad = 16, bounds = null) {
-  let minX, minY, maxX, maxY;
+  if (rects.length === 0 && !bounds) {
+    return { scale: 1, offsetX: 0, offsetY: 0, pad, boxes: [] };
+  }
+  // The visible area must cover BOTH the layout bounds and every preset,
+  // otherwise presets on other monitors scale off-canvas.
+  let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
   if (bounds) {
     minX = bounds.left; minY = bounds.top;
     maxX = bounds.left + bounds.width; maxY = bounds.top + bounds.height;
-  } else {
-    if (rects.length === 0) return { scale: 1, offsetX: 0, offsetY: 0, pad, boxes: [] };
-    minX = Math.min(...rects.map((r) => r.left));
-    minY = Math.min(...rects.map((r) => r.top));
-    maxX = Math.max(...rects.map((r) => r.left + r.width));
-    maxY = Math.max(...rects.map((r) => r.top + r.height));
+  }
+  for (const r of rects) {
+    minX = Math.min(minX, r.left);
+    minY = Math.min(minY, r.top);
+    maxX = Math.max(maxX, r.left + r.width);
+    maxY = Math.max(maxY, r.top + r.height);
   }
   const spanX = Math.max(maxX - minX, 1);
   const spanY = Math.max(maxY - minY, 1);

@@ -95,10 +95,28 @@ describe('map coordinate round-trip', () => {
     expect(Math.round(far.x)).toBe(1920);
     expect(Math.round(far.y)).toBe(1080);
   });
-  it('layout with explicit bounds ignores preset union', () => {
+  it('empty presets + explicit bounds anchors to bounds', () => {
     const layout = computeMapLayout([], 640, 280, 16, { left: 1920, top: 0, width: 3840, height: 1200 });
     expect(layout.offsetX).toBe(1920);
     const p = canvasToScreen(layout, layout.pad, layout.pad);
     expect(Math.round(p.x)).toBe(1920);
+  });
+  it('bounds + far-away presets union: every box lands on the canvas', () => {
+    const bounds = { left: 0, top: 0, width: 1920, height: 1080 };
+    const rects = [
+      { id: 'a', left: 0, top: 0, width: 1920, height: 1080 },
+      { id: 'b', left: 1920, top: 0, width: 2560, height: 1440 }, // second monitor
+    ];
+    const layout = computeMapLayout(rects, 640, 280, 16, bounds);
+    for (const box of layout.boxes) {
+      expect(box.x).toBeGreaterThanOrEqual(0);
+      expect(box.y).toBeGreaterThanOrEqual(0);
+      expect(box.x + box.w).toBeLessThanOrEqual(640 + 0.001);
+      expect(box.y + box.h).toBeLessThanOrEqual(280 + 0.001);
+    }
+    // preset left of primary (negative coords) also stays visible
+    const l2 = computeMapLayout([{ id: 'c', left: -2560, top: 0, width: 2560, height: 1440 }, ...rects], 640, 280, 16, bounds);
+    expect(l2.offsetX).toBeLessThanOrEqual(-2560);
+    expect(l2.boxes.find((b) => b.id === 'c').x).toBeGreaterThanOrEqual(0);
   });
 });

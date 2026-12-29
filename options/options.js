@@ -198,9 +198,9 @@ canvas.addEventListener('pointerup', async (ev) => {
   }
   const count = (await store.all()).length;
   renderForm({
-    name: suggestPresetName(count, rect),
-    left: rect.left, top: rect.top,
-    width: Math.max(rect.width, 100), height: Math.max(rect.height, 100),
+    name: suggestPresetName(count, { left: Math.round(rect.left), top: Math.round(rect.top) }),
+    left: Math.round(rect.left), top: Math.round(rect.top),
+    width: Math.max(100, Math.round(rect.width)), height: Math.max(100, Math.round(rect.height)),
     offset: { x: layoutBounds.left, y: layoutBounds.top },
   });
 });
