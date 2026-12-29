@@ -1,5 +1,9 @@
 # MonitorMaster
 
+> ⚠️ **Note: this project is 100% AI-made.** All code, tests, documentation,
+> and design decisions were produced by AI agents (planned, implemented,
+> reviewed, and fixed by LLMs with human direction). No human-written code.
+
 > Repository: https://github.com/Sapkota5620/MouseMaster
 
 Multi-monitor productivity for Firefox: position presets, context-menu window
