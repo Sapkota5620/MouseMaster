@@ -1,5 +1,7 @@
 # MonitorMaster
 
+> Repository: https://github.com/Sapkota5620/MouseMaster
+
 Multi-monitor productivity for Firefox: position presets, context-menu window
 control, and a window/tab manager.
 
