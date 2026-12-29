@@ -80,7 +80,7 @@ parent item per context to avoid clutter). Link-specific actions use the
 dedicated **`link`** context. This means the user can right-click anywhere in
 the browsing area and get window controls — no separate workaround needed.
 
-Caveat: `page`/`frame`/`link` do not fire on `about:`/`browser.` internal
+Caveat: `page`/`frame`/`link` do not fire on `about:`/`browser:` internal
 pages (e.g., the default home page) — `action` and `tools_menu` cover those
 situations.
 
