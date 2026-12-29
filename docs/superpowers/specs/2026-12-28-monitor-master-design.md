@@ -55,7 +55,8 @@ popup, which is tied to the toolbar.
 
 ### Permissions
 
-- Required permissions: **`tabs`, `storage`, `contextMenus`**. No
+- Required permissions: **`tabs`, `storage`, `contextMenus`,
+  `notifications`** (notifications only for error toasts). No
   `browserSettings`, no host permissions — positioning uses the `windows`
   API only.
 - No content scripts needed for v1; everything uses browser APIs.
