@@ -6,7 +6,7 @@ import { memoryStorage, fakeBrowser } from './fakes.js';
 function deps(over = {}) {
   const browser = over.browser ?? fakeBrowser({
     windows: [{ id: 1, left: 0, top: 0, width: 1280, height: 1024, focused: true }],
-    tabs: [{ id: 55, windowId: 2, index: 2 }],
+    tabs: [{ id: 55, windowId: 2, index: 2 }, { id: 42, windowId: 1, index: 0 }],
   });
   const store = over.store ?? new PresetStore(memoryStorage());
   const notify = over.notify ?? vi.fn();
@@ -40,14 +40,15 @@ describe('handleMenuClick routing', () => {
     const { deps: d, browser, notify } = deps();
     const p = await withPreset(d.store); // Fixed brief's store(d) typo
     await handleMenuClick(`mm-link-${p.id}`, { linkUrl: 'javascript:alert(1)' }, d);
-    expect(browser.calls.created[0].url).toBe('');
+    expect(browser.calls.created[0].url).toBeUndefined();
     expect(notify).toHaveBeenCalledWith(expect.stringContaining('blocked'));
   });
   it('mm-create-<preset> spawns positioned blank window', async () => {
     const { deps: d, browser, store } = deps();
     const p = await withPreset(store);
     await handleMenuClick(`mm-create-${p.id}`, {}, d);
-    expect(browser.calls.created[0]).toMatchObject({ url: '', left: 100, top: 50 });
+    expect(browser.calls.created[0]).toMatchObject({ left: 100, top: 50 });
+    expect(browser.calls.created[0].url).toBeUndefined();
   });
   it('mm-create-current captures focused window, stores preset, spawns clone', async () => {
     const { deps: d, browser, store } = deps();
@@ -78,9 +79,16 @@ describe('handleMenuClick routing', () => {
     const { deps: d, browser, store } = deps();
     const p = await withPreset(store);
     await handleMenuClick(`mm-mtw-new-${p.id}`, { tabId: 42 }, d);
-    const created = browser.calls.created[0];
-    expect(created).toMatchObject({ url: '', left: 100, top: 50 });
-    expect(browser.calls.moved[0].windowId).toBeGreaterThan(0);
+    // must use Firefox detach semantics, NOT windows.create (which adds a
+    // phantom blank tab and jumbles the URL)
+    expect(browser.calls.created).toHaveLength(0);
+    expect(browser.calls.moved[0]).toMatchObject({ tabId: 42, windowId: -1, index: -1 });
+    const newWindowId = browser.state.tabs.find((t) => t.id === 42).windowId;
+    expect(newWindowId).toBeGreaterThan(0);
+    expect(browser.calls.updated.at(-1)).toEqual({
+      windowId: newWindowId,
+      params: { left: 100, top: 50, width: 800, height: 600 },
+    });
   });
   it('unknown ids and parent ids are inert', async () => {
     const { deps: d, browser } = deps();

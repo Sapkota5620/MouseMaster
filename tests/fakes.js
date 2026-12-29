@@ -32,6 +32,7 @@ export function fakeBrowser({ windows = [], tabs = [], nextId = 100 } = {}) {
     calls,
     state,
     windows: {
+      WINDOW_ID_NONE: -1,
       async getCurrent() {
         return state.windows.find((w) => w.focused) ?? state.windows[0]
           ?? { id: 1, left: 0, top: 0, width: 1280, height: 1024 };
@@ -61,10 +62,24 @@ export function fakeBrowser({ windows = [], tabs = [], nextId = 100 } = {}) {
         if (queryInfo && queryInfo.url) {
           results = results.filter((t) => t.url === queryInfo.url);
         }
+        if (queryInfo && queryInfo.windowId !== undefined) {
+          results = results.filter((t) => t.windowId === queryInfo.windowId);
+        }
         return results;
       },
       async move(tabId, props) {
         calls.moved.push({ tabId, ...props });
+        // Firefox semantics: moving to WINDOW_ID_NONE (-1) detaches the tab
+        // into a brand-new window; the returned tab carries the new windowId.
+        if (props.windowId === -1) {
+          const newId = ++idSeq;
+          state.windows.push({ id: newId, type: 'normal' });
+          const t = state.tabs.find((x) => x.id === tabId);
+          if (t) t.windowId = newId;
+          return { id: tabId, ...props, windowId: newId };
+        }
+        const t = state.tabs.find((x) => x.id === tabId);
+        if (t) t.windowId = props.windowId;
         return { id: tabId, ...props };
       },
       async get(tabId) {

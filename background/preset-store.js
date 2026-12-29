@@ -40,10 +40,14 @@ export function suggestPresetName(count, win) {
 }
 
 export function toWindowCreateParams(preset, url = '') {
-  return {
-    url, type: 'normal',
+  const params = {
+    type: 'normal',
     left: preset.left, top: preset.top, width: preset.width, height: preset.height,
   };
+  // Firefox windows.create({url: ''}) yields a jumbled/blank tab — omit the
+  // key entirely when there is no real URL so the default new-tab page loads.
+  if (url) params.url = url;
+  return params;
 }
 
 export function toWindowUpdateParams(preset) {

@@ -61,6 +61,11 @@ describe('param converters', () => {
       url: 'https://a.b', left: 10, top: 20, width: 300, height: 400, type: 'normal',
     });
   });
+  it("create params OMIT url entirely when empty (windows.create with empty url breaks in Firefox)", () => {
+    const params = toWindowCreateParams(p);
+    expect('url' in params).toBe(false);
+    expect(params).toMatchObject({ left: 10, top: 20, type: 'normal' });
+  });
   it('update params exclude url/type', () => {
     expect(toWindowUpdateParams(p)).toEqual({ left: 10, top: 20, width: 300, height: 400 });
   });

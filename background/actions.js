@@ -42,7 +42,7 @@ export async function handleMenuClick(id, info, deps) {
       if (!preset) return notify('Preset not found — reconfigure it in MonitorMaster options.');
       const safeUrl = sanitizeUrl(info.linkUrl ?? info.srcUrl ?? '');
       if (!safeUrl && (info.linkUrl || info.srcUrl)) notify('URL scheme blocked — opened blank window.');
-      await browser.windows.create({ ...toWindowCreateParams(preset), url: safeUrl });
+      await browser.windows.create(toWindowCreateParams(preset, safeUrl));
       return;
     }
     if (id.startsWith('mm-move-')) { // window presets; parents & mm-move-tab-* handled below
@@ -65,8 +65,10 @@ export async function handleMenuClick(id, info, deps) {
     if (id.startsWith('mm-mtw-new-')) {
       const preset = await store.get(id.slice('mm-mtw-new-'.length));
       if (!preset) return notify('Preset not found — reconfigure it in MonitorMaster options.');
-      const created = await browser.windows.create(toWindowCreateParams(preset));
-      await browser.tabs.move(info.tabId, { windowId: created.id, index: -1 });
+      // Firefox idiom: moving to WINDOW_ID_NONE detaches the tab into a fresh
+      // window carrying its real URL — no phantom blank tab, no jumbling.
+      const moved = await browser.tabs.move(info.tabId, { windowId: browser.windows.WINDOW_ID_NONE, index: -1 });
+      await browser.windows.update(moved.windowId, toWindowUpdateParams(preset));
       return;
     }
     // parent items (mm-win-root, mm-create, mm-move, mm-link, mm-move-tab,

@@ -128,8 +128,8 @@ document.getElementById('btn-open-options').onclick = () => browser.runtime.open
 document.getElementById('btn-new-window').onclick = async () => {
   const p = presets[0];
   await browser.windows.create(p
-    ? { url: '', left: p.left, top: p.top, width: p.width, height: p.height }
-    : { url: '' });
+    ? { left: p.left, top: p.top, width: p.width, height: p.height }
+    : {});
   refresh();
 };
 
