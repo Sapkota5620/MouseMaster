@@ -19,3 +19,50 @@ export function memoryStorage(init = {}) {
     _dump: () => structuredClone(data),
   };
 }
+
+// Minimal fake of the browser.* namespaces used by background/actions.js.
+export function fakeBrowser({ windows = [], tabs = [], nextId = 100 } = {}) {
+  const calls = { created: [], updated: [], moved: [], manager: null };
+  let idSeq = nextId;
+  const state = {
+    windows: windows.map((w) => ({ type: 'normal', focused: false, ...w })),
+    tabs: tabs.map((t) => ({ ...t })),
+  };
+  return {
+    calls,
+    state,
+    windows: {
+      async getCurrent() {
+        return state.windows.find((w) => w.focused) ?? state.windows[0]
+          ?? { id: 1, left: 0, top: 0, width: 1280, height: 1024 };
+      },
+      async get(windowId) {
+        const w = state.windows.find((x) => x.id === windowId);
+        if (!w) throw new Error(`Window ${windowId} not found`);
+        return w;
+      },
+      async create(params) {
+        calls.created.push(params);
+        const w = { id: ++idSeq, type: 'normal', ...params };
+        state.windows.push(w);
+        return w;
+      },
+      async update(windowId, params) {
+        calls.updated.push({ windowId, params });
+        return { id: windowId, ...params };
+      },
+    },
+    tabs: {
+      async move(tabId, props) {
+        calls.moved.push({ tabId, ...props });
+        return { id: tabId, ...props };
+      },
+      async get(tabId) {
+        const t = state.tabs.find((x) => x.id === tabId);
+        if (!t) throw new Error(`Tab ${tabId} not found`);
+        return t;
+      },
+    },
+    runtime: { getURL: (path) => `moz-extension://fake/${path}` },
+  };
+}
