@@ -1,4 +1,4 @@
-export const PRESETS_KEY = 'monitor_presets';
+export const PRESETS_KEY = 'presets';
 
 export function makeId() {
   return `p-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 7)}`;
