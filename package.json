@@ -1,0 +1,15 @@
+{
+  "name": "monitor-master",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "test": "vitest run",
+    "lint": "web-ext lint",
+    "start": "web-ext run --source-dir ."
+  },
+  "devDependencies": {
+    "vitest": "^2.1.8",
+    "web-ext": "^8.4.0"
+  }
+}
