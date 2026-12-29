@@ -1,0 +1,17 @@
+{
+  "manifest_version": 3,
+  "name": "MonitorMaster",
+  "version": "0.1.0",
+  "description": "Position presets, window/tab context menus and a window manager for multi-monitor productivity.",
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "monitor-master@local.dev",
+      "strict_min_version": "128.0"
+    }
+  },
+  "permissions": ["tabs", "storage", "contextMenus", "notifications"],
+  "background": { "scripts": ["background/background.js"], "type": "module" },
+  "action": { "default_title": "MonitorMaster — right-click for menu" },
+  "options_ui": { "page": "options/options.html", "open_in_tab": true },
+  "icons": { "48": "icons/icon.svg", "96": "icons/icon.svg" }
+}
