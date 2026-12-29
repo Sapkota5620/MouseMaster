@@ -8,15 +8,13 @@ const $windows = document.getElementById('windows');
 const tplWindow = document.getElementById('tpl-window');
 const tplTab = document.getElementById('tpl-tab');
 let presets = [];
+const expandedWindows = new Set();
 
 async function snapshot() {
   const windows = await browser.windows.getAll();
-  const tabsByWindow = {};
-  for (const w of windows) tabsByWindow[w.id] = await browser.tabs.query({ windowId: w.id });
+  const tabsByWindow = Object.fromEntries(await Promise.all(windows.map(async w => [w.id, await browser.tabs.query({ windowId: w.id })])));
   return buildModel(windows, tabsByWindow);
 }
-
-function el(tpl, cls, sel) { return tpl.content.querySelector(sel ?? `.${cls}`); }
 
 async function render() {
   const model = await snapshot();
@@ -37,8 +35,17 @@ async function render() {
       refresh();
     };
     const tabsUl = li.querySelector('.tabs');
-    li.querySelector('.expand').onclick = (e) => {
+    const expandBtn = li.querySelector('.expand');
+    tabsUl.hidden = !expandedWindows.has(w.id);
+    expandBtn.textContent = tabsUl.hidden ? 'Tabs ▾' : 'Tabs ▴';
+
+    expandBtn.onclick = (e) => {
       tabsUl.hidden = !tabsUl.hidden;
+      if (tabsUl.hidden) {
+        expandedWindows.delete(w.id);
+      } else {
+        expandedWindows.add(w.id);
+      }
       e.target.textContent = tabsUl.hidden ? 'Tabs ▾' : 'Tabs ▴';
     };
     for (const t of w.tabs) {
@@ -49,7 +56,9 @@ async function render() {
       const wsel = tli.querySelector('.win-select');
       for (const o of otherWindows(w.id)) wsel.append(new Option(`${o.title} (${o.tabCount})`, o.id));
       wsel.onchange = async () => {
+        if (!wsel.value) return;
         await browser.tabs.move(t.id, { windowId: Number(wsel.value), index: -1 });
+        wsel.value = '';
         refresh();
       };
       tli.querySelector('.focus').onclick = async () => {
