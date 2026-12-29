@@ -7,36 +7,55 @@
 </head>
 <body>
   <main>
-    <h1>Window Position Presets</h1>
-    <section id="preview-section">
-      <h2>Screen Map</h2>
-      <canvas id="map" width="640" height="280"></canvas>
-      <p class="hint">Bounding box inferred from saved presets — no system
-        information is read. Click a rectangle to edit it.</p>
-    </section>
-    <section>
-      <h2>Presets</h2>
-      <ul id="preset-list" aria-label="Saved presets"></ul>
-      <p id="empty-state" hidden>No presets yet. Create one below or use
-        “Use Current Position” from the extension menu.</p>
+    <p class="note">Changed presets take effect in the context menus
+      immediately. Try re-opening the popup if you see stale entries.</p>
+
+    <fieldset>
+      <legend>Saved presets</legend>
+      <div id="preset-list"></div>
+      <p id="empty-state" hidden>No presets yet. Add one below, or use
+        <em>Use Current Position</em> from the extension menu.</p>
+    </fieldset>
+
+    <fieldset>
+      <legend id="form-title">Add preset</legend>
       <form id="preset-form">
-        <label>Name <input id="f-name" type="text" required></label>
+        <label class="row">
+          <span class="lbl">Name</span>
+          <input id="f-name" type="text" required>
+        </label>
         <div class="grid">
-          <label>Left <input id="f-left" type="number"></label>
-          <label>Top <input id="f-top" type="number"></label>
-          <label>Width <input id="f-width" type="number" min="100"></label>
-          <label>Height <input id="f-height" type="number" min="100"></label>
+          <label class="row"><span class="lbl">Left</span>
+            <input id="f-left" type="number"></label>
+          <label class="row"><span class="lbl">Top</span>
+            <input id="f-top" type="number"></label>
+          <label class="row"><span class="lbl">Width</span>
+            <input id="f-width" type="number" min="100"></label>
+          <label class="row"><span class="lbl">Height</span>
+            <input id="f-height" type="number" min="100"></label>
         </div>
         <p class="hint" id="f-offset-note"></p>
         <div class="actions">
-          <button type="button" id="btn-capture">Use current window position</button>
-          <button type="submit" id="btn-save">Save preset</button>
-          <button type="button" id="btn-new">New / clear</button>
-          <button type="button" id="btn-delete" hidden>Delete</button>
+          <button type="button" id="btn-capture">⌖ Use current window position</button>
+          <button type="submit" id="btn-save">Save</button>
+          <button type="button" id="btn-new" class="secondary">Clear</button>
+          <button type="button" id="btn-delete" class="secondary danger" hidden>Delete</button>
         </div>
         <p id="form-error" class="error" role="alert"></p>
+        <small>Left/Top accept negative values (monitors left/above the
+          primary). Positions are applied exactly as entered; the operating
+          system clamps them into a visible area.</small>
       </form>
-    </section>
+    </fieldset>
+
+    <fieldset>
+      <legend>Screen map</legend>
+      <canvas id="map" width="640" height="280"></canvas>
+      <small>Bounding box inferred from saved presets — no system or monitor
+        information is read. Click a rectangle to edit it. The
+        <em>offset</em> badge records which spot a captured preset came from,
+        which distinguishes monitors without snooping anything private.</small>
+    </fieldset>
   </main>
   <script type="module" src="options.js"></script>
 </body>

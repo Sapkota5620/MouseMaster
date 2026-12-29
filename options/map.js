@@ -27,9 +27,10 @@ const PALETTE = ['#0a84ff', '#12b0ff', '#ff9400', '#57ff89', '#be95ff', '#ff4b56
 export function drawMap(presets, canvas, onSelect) {
   const ctx = canvas.getContext('2d');
   const { boxes } = computeMapLayout(presets, canvas.width, canvas.height);
-  const css = getComputedStyle(document.documentElement);
+  const css = getComputedStyle(document.body);
   ctx.clearRect(0, 0, canvas.width, canvas.height);
-  ctx.fillStyle = css.getPropertyValue('--line').trim() || '#8882';
+  ctx.fillStyle = css.getPropertyValue('--page-bg-color').trim() || '#fff';
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
   for (const [i, b] of boxes.entries()) {
     ctx.fillStyle = PALETTE[i % PALETTE.length];
     ctx.globalAlpha = 0.35;
@@ -38,7 +39,7 @@ export function drawMap(presets, canvas, onSelect) {
     ctx.strokeStyle = PALETTE[i % PALETTE.length];
     ctx.strokeRect(b.x, b.y, b.w, b.h);
     ctx.fillStyle = css.color || '#000';
-    ctx.font = '12px system-ui';
+    ctx.font = '12px -apple-system, "Segoe UI", Roboto, sans-serif';
     ctx.fillText(b.preset.name, b.x + 4, b.y + 14);
   }
   canvas.onclick = (ev) => {

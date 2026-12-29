@@ -9,6 +9,7 @@ let activeOffset = null;
 function renderForm(p = null) {
   editingId = p?.id ?? null;
   activeOffset = p?.offset ?? null;
+  $('form-title').textContent = editingId ? 'Edit preset' : 'Add preset';
   $('f-name').value = p?.name ?? '';
   $('f-left').value = p?.left ?? '';
   $('f-top').value = p?.top ?? '';
@@ -21,20 +22,29 @@ function renderForm(p = null) {
 async function renderList() {
   const presets = await store.all();
   $('empty-state').hidden = presets.length > 0;
-  const ul = $('preset-list');
-  ul.replaceChildren(...presets.map((p) => {
-    const li = document.createElement('li');
-    li.className = 'preset';
-    const title = document.createElement('strong'); title.textContent = p.name;
+  const list = $('preset-list');
+  list.replaceChildren(...presets.map((p) => {
+    const row = document.createElement('div');
+    row.className = 'preset';
+    row.classList.toggle('editing', p.id === editingId);
+    const name = document.createElement('span'); name.className = 'name'; name.textContent = p.name;
     const coords = document.createElement('span'); coords.className = 'coords';
-    coords.textContent = `${p.left}, ${p.top} — ${p.width}×${p.height}`;
+    coords.textContent = `${p.left}, ${p.top} · ${p.width}×${p.height}`;
     const badge = document.createElement('span'); badge.className = 'offset';
     badge.textContent = p.offset ? `offset ${p.offset.x},${p.offset.y}` : 'manual';
+    const spacer = document.createElement('span'); spacer.className = 'spacer';
     const edit = document.createElement('button');
     edit.className = 'secondary'; edit.textContent = 'Edit';
     edit.onclick = () => renderForm(p);
-    li.append(title, coords, badge, edit);
-    return li;
+    const del = document.createElement('button');
+    del.className = 'secondary danger'; del.textContent = 'Delete';
+    del.onclick = async () => {
+      await store.remove(p.id);
+      if (editingId === p.id) renderForm(null);
+      await renderList();
+    };
+    row.append(name, coords, badge, spacer, edit, del);
+    return row;
   }));
   let drawMap;
   try { ({ drawMap } = await import('./map.js')); } catch { /* map.js lands in Task 7 */ }
