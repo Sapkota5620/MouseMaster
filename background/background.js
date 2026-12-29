@@ -1,2 +1,44 @@
-// Temporary scaffold entry point. Replaced by Task 5.
-console.log('MonitorMaster background loaded');
+import { PresetStore } from './preset-store.js';
+import { handleMenuClick, openManager } from './actions.js';
+import { refreshMenus } from './background-core.js';
+
+const browser = globalThis.browser ?? globalThis.chrome;
+const store = new PresetStore(browser.storage.local);
+
+function notify(message) {
+  browser.notifications.create({
+    type: 'basic',
+    iconUrl: browser.runtime.getURL('icons/icon.svg'),
+    title: 'MonitorMaster',
+    message,
+  });
+}
+
+let debounce = null;
+function scheduleRefresh() {
+  clearTimeout(debounce);
+  debounce = setTimeout(() => refreshMenus({ browser, store, menus: browser.menus }), 200);
+}
+
+for (const ev of [browser.tabs.onUpdated, browser.tabs.onCreated, browser.tabs.onRemoved,
+  browser.tabs.onMoved, browser.tabs.onAttached, browser.tabs.onDetached,
+  browser.tabs.onActivated, browser.windows.onCreated, browser.windows.onRemoved,
+  browser.windows.onFocusChanged]) {
+  ev.addListener(scheduleRefresh);
+}
+
+browser.menus.onClicked.addListener((info, tab) => {
+  const id = info.menuItemId;
+  // Guard: if the clicked tab is itself the menu target (menu slightly stale),
+  // skip instead of moving onto itself.
+  if (id.startsWith('mm-mtw-tab-') && tab && Number(id.slice('mm-mtw-tab-'.length)) === tab.id) return;
+  handleMenuClick(id, { ...info, tabId: info.tabId ?? tab?.id }, { browser, store, notify });
+});
+
+browser.runtime.onStartup.addListener(scheduleRefresh);
+browser.runtime.onInstalled.addListener(scheduleRefresh);
+browser.action.onClicked.addListener(() => openManager(browser).catch((e) => notify(e.message)));
+
+// Initial build; MV3 Firefox reloads this module on wake, so calling at
+// top level is the documented pattern.
+refreshMenus({ browser, store, menus: browser.menus }).catch((e) => notify(e.message));
