@@ -49,11 +49,7 @@ async function render() {
   const others = (id) => model.filter((w) => w.id !== id);
 
   const winNumber = new Map(model.map((w, idx) => [w.id, idx + 1])); // stable across filtering
-  const visible = model.filter((w) => {
-    // Hide windows whose tabs all filter out (unless the window name matches).
-    if (!query) return true;
-    return w.tabs.some(matches) || (w.title ?? '').toLowerCase().includes(query);
-  });
+  const visible = model.filter((w) => !query || w.tabs.some(matches));
   $windows.replaceChildren(...visible.map((w) => {
     const li = tplWindow.content.querySelector('section').cloneNode(true);
     li.classList.toggle('current', !!w.focused);
