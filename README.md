@@ -22,7 +22,11 @@ control, and a window/tab manager.
   all windows and their tabs (like Winger/Tabby), with focus /
   move-to-preset / close / move-tab actions. Hides automatically on focus
   loss. Right-clicking the icon opens the command menu.
-- **Options page** — preset CRUD with a screen-map preview.
+- **Options page** — preset CRUD with an interactive FancyZones-style screen
+  map (drag to draw zones, layout templates), import/export presets as JSON.
+- **Keyboard shortcuts** — `Alt+Shift+1..4` snap the current window to presets
+  1-4, `Alt+Shift+M` opens the popup. Rebind in
+  _Settings → Add-ons → Manage Extension Shortcuts_.
 
 ## Development
 

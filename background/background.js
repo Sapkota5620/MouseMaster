@@ -1,5 +1,5 @@
 import { PresetStore } from './preset-store.js';
-import { handleMenuClick } from './actions.js';
+import { handleMenuClick, handleCommand } from './actions.js';
 import { refreshMenus, seedDefaultsIfEmpty } from './background-core.js';
 
 const browser = globalThis.browser ?? globalThis.chrome;
@@ -59,6 +59,11 @@ if (menusApi) {
 } else {
   console.error('MonitorMaster: menus API unavailable — context features disabled.');
 }
+
+// Keyboard shortcuts: preset-N moves the focused window to the Nth preset.
+browser.commands.onCommand.addListener((command) =>
+  handleCommand(command, { browser, store, notify }),
+);
 
 browser.runtime.onStartup.addListener(scheduleRefresh);
 browser.runtime.onInstalled.addListener(async () => {

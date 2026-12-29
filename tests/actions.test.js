@@ -1,5 +1,5 @@
 import { describe, it, expect, vi } from 'vitest';
-import { handleMenuClick, sanitizeUrl } from '../background/actions.js';
+import { handleMenuClick, sanitizeUrl, handleCommand } from '../background/actions.js';
 import { PresetStore } from '../background/preset-store.js';
 import { memoryStorage, fakeBrowser } from './fakes.js';
 
@@ -129,5 +129,29 @@ describe('handleMenuClick routing', () => {
     const notify = vi.fn();
     await handleMenuClick('mm-create-p1', {}, { notify });
     expect(notify).toHaveBeenCalledWith(expect.stringContaining('properties of undefined'));
+  });
+});
+
+describe('handleCommand', () => {
+  it('preset-N moves the current window to the Nth preset in order', async () => {
+    const { deps: d, browser, store } = deps();
+    await store.save({ name: 'A', left: 0, top: 0, width: 800, height: 600 });
+    await store.save({ name: 'B', left: 1920, top: 0, width: 900, height: 700 });
+    await handleCommand('preset-2', d);
+    expect(browser.calls.updated.at(-1)).toEqual({
+      windowId: 1,
+      params: { left: 1920, top: 0, width: 900, height: 700 },
+    });
+  });
+  it('missing preset notifies, does nothing', async () => {
+    const { deps: d, browser, notify } = deps();
+    await handleCommand('preset-3', d);
+    expect(browser.calls.updated).toHaveLength(0);
+    expect(notify).toHaveBeenCalledWith(expect.stringContaining('No preset 3'));
+  });
+  it('other commands (e.g. _execute_action) are inert here', async () => {
+    const { deps: d, notify } = deps();
+    await handleCommand('_execute_action', d);
+    expect(notify).not.toHaveBeenCalled();
   });
 });

@@ -5,6 +5,18 @@ Format loosely follows [Keep a Changelog](https://keepachangelog.com/).
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-29
+
+### Added
+
+- Import/export presets (JSON file; imports get fresh ids, invalid entries
+  skipped with per-entry reasons) — buttons in options
+- Keyboard shortcuts: Alt+Shift+1..4 move the current window to presets 1-4,
+  Alt+Shift+M opens the popup; preset-5 available for custom binding
+  (rebindable in about:addons -> Manage Extension Shortcuts)
+- background/transfer.js with 6 tests; handleCommand extracted to pure
+  actions.js with 3 tests
+
 ## [0.3.0] - 2026-12-29
 
 ### Added

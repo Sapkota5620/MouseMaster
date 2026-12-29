@@ -86,3 +86,21 @@ export async function handleMenuClick(id, info, deps) {
     notify(`MonitorMaster: ${err?.message ?? String(err)}`);
   }
 }
+
+// browser.commands.onCommand → move the focused window to the Nth preset.
+// deps = { browser, store, notify }
+export async function handleCommand(command, deps) {
+  const notify = deps?.notify ?? ((m) => console.warn(m));
+  try {
+    const { browser, store } = deps;
+    if (!/^preset-\d+$/.test(command)) return;
+    const n = Number(command.slice('preset-'.length));
+    const presets = await store.all();
+    const preset = presets[n - 1];
+    if (!preset) return notify(`No preset ${n} yet — add one in MonitorMaster options.`);
+    const win = await browser.windows.getCurrent();
+    await browser.windows.update(win.id, toWindowUpdateParams(preset));
+  } catch (err) {
+    notify(`MonitorMaster: ${err?.message ?? String(err)}`);
+  }
+}

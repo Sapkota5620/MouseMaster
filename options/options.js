@@ -13,6 +13,7 @@ import {
   rectFromPoints,
 } from '../background/zones.js';
 import { loadSettings, saveSettings } from '../background/settings.js';
+import { serializePresets, parsePresets } from '../background/transfer.js';
 import { applyTheme, watchTheme } from '../shared/theme.js';
 import { createMap } from './map.js';
 
@@ -258,6 +259,31 @@ $('preset-form').addEventListener('submit', async (e) => {
 });
 
 $('btn-new').addEventListener('click', () => renderForm(null));
+
+/* ---------- import / export ---------- */
+$('btn-export').addEventListener('click', () => {
+  const blob = new Blob([serializePresets(allPresets)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'monitormaster-presets.json';
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  $('transfer-status').textContent = 'Exported \u2014 file downloaded.';
+});
+
+$('btn-import').addEventListener('click', () => $('import-file').click());
+$('import-file').addEventListener('change', async (e) => {
+  const file = e.target.files?.[0];
+  e.target.value = '';
+  if (!file) return;
+  const { presets, errors } = parsePresets(await file.text());
+  for (const p of presets) await store.save(p);
+  await renderList();
+  const status =
+    `${presets.length} imported` + (errors.length ? ` \u00b7 ${errors.length} skipped` : '');
+  $('transfer-status').textContent = status;
+  $('form-error').textContent = errors.join(' \u00b7 ');
+});
 
 $('btn-delete').addEventListener('click', async () => {
   if (!editingId) return;
