@@ -27,7 +27,6 @@ export function buildWindowMenu({ presets, contexts }) {
         title: 'Move Window to',
         children: presets.map((p) => ({ id: `mm-move-${p.id}`, title: p.name })),
       },
-      { id: 'mm-open-manager', title: 'Current Windows…' },
     ],
   };
 }

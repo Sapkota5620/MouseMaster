@@ -18,4 +18,5 @@ Load: `npm start` (temporary profile) or about:debugging → Load Temporary Add-
 | 12 | Stale menu | Close window W; within 200 ms click W's menu row | Notification "no longer exists"-style, no crash |
 | 13 | Internal page | Right-click page area of about:home | MonitorMaster absent from page menu; toolbar-button menu still works |
 | 14 | Persistence | Add/edit/delete presets; restart | State matches last edit |
-| 15 | Manager live refresh | Open manager; open/close tabs & windows elsewhere | List updates ≤1 s |
+| 15 | Manager live refresh | Open toolbar popup; open/close tabs & windows elsewhere (popup stays open) | List updates ≤1 s |
+| 16 | Manager auto-hide | Open toolbar popup; click elsewhere | Popup hides |

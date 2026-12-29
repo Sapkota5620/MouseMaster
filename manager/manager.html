@@ -7,22 +7,26 @@
 </head>
 <body>
   <header>
-    <h1>Current Windows</h1>
-    <button id="btn-open-options" class="secondary">Manage presets…</button>
-    <button id="btn-new-window">New Window</button>
+    <h1>Windows</h1>
+    <span class="spacer"></span>
+    <button id="btn-new-window">+ New</button>
+    <button id="btn-open-options" class="secondary" title="Open options">Presets…</button>
   </header>
   <ul id="windows"></ul>
   <template id="tpl-window">
     <li class="window">
       <div class="row head">
-        <strong class="wtitle"></strong>
-        <span class="coords"></span>
+        <strong class="wtitle" title="Click to focus"></strong>
         <span class="count"></span>
         <span class="spacer"></span>
-        <button class="focus secondary">Focus</button>
-        <label class="move-to">Move to <select class="preset-select"><option value="">— preset —</option></select></label>
-        <button class="close secondary">Close</button>
+        <select class="preset-select"><option value="">→ preset</option></select>
         <button class="expand secondary">Tabs ▾</button>
+        <button class="close secondary" title="Close window">✕</button>
+      </div>
+      <div class="row sub">
+        <span class="coords"></span>
+        <span class="spacer"></span>
+        <button class="focus secondary">Focus</button>
       </div>
       <ul class="tabs" hidden></ul>
     </li>
@@ -31,8 +35,8 @@
     <li class="row tab">
       <span class="dot"></span><span class="tlabel"></span>
       <span class="spacer"></span>
-      <button class="focus secondary">Focus</button>
-      <label class="move-to">Move to window <select class="win-select"><option value="" disabled selected>— select window —</option></select></label>
+      <button class="focus secondary">Go</button>
+      <select class="win-select"><option value="">→ window</option></select>
     </li>
   </template>
   <script type="module" src="manager.js"></script>

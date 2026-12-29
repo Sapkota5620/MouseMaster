@@ -1,5 +1,5 @@
 import { PresetStore } from './preset-store.js';
-import { handleMenuClick, openManager } from './actions.js';
+import { handleMenuClick } from './actions.js';
 import { refreshMenus } from './background-core.js';
 
 const browser = globalThis.browser ?? globalThis.chrome;
@@ -51,7 +51,8 @@ if (menusApi) {
 
 browser.runtime.onStartup.addListener(scheduleRefresh);
 browser.runtime.onInstalled.addListener(scheduleRefresh);
-browser.action.onClicked.addListener(() => openManager(browser).catch((e) => notify(e.message)));
+// Note: the manager is an action popup (manifest default_popup); action.onClicked
+// never fires while a popup is set, so no handler is registered here.
 
 // Initial build; MV3 Firefox reloads this module on wake, so calling at
 // top level is the documented pattern.

@@ -23,6 +23,7 @@ async function render() {
   $windows.replaceChildren(...model.map((w) => {
     const li = tplWindow.content.querySelector('li').cloneNode(true);
     li.querySelector('.wtitle').textContent = w.title;
+    li.querySelector('.wtitle').onclick = () => browser.windows.update(w.id, { focused: true });
     li.querySelector('.coords').textContent = `${w.left},${w.top} — ${w.width}×${w.height}`;
     li.querySelector('.count').textContent = `${w.tabCount} tabs`;
     const sel = li.querySelector('.preset-select');

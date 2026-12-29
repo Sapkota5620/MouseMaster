@@ -1,15 +1,19 @@
 :root { color-scheme: light dark; --accent: #0a84ff; --line: color-mix(in srgb, currentColor 20%, transparent); }
-body { font: 14px/1.5 system-ui; margin: 0; }
-header { display: flex; align-items: baseline; gap: 1rem; padding: 1rem 1.25rem; border-bottom: 1px solid var(--line); }
-h1 { font-size: 1.2rem; margin: 0; }
-button { background: var(--accent); color: #fff; border: 0; border-radius: 6px; padding: .35rem .7rem; cursor: pointer; }
+body { font: 13px/1.4 system-ui; margin: 0; width: 400px; }
+header { display: flex; align-items: center; gap: .5rem; padding: .5rem .75rem; border-bottom: 1px solid var(--line); position: sticky; top: 0; background: canvas; z-index: 1; }
+h1 { font-size: 1rem; margin: 0; }
+button { background: var(--accent); color: #fff; border: 0; border-radius: 6px; padding: .3rem .55rem; cursor: pointer; font-size: .8rem; }
 button.secondary { background: transparent; color: inherit; border: 1px solid var(--line); }
+select { font-size: .8rem; max-width: 9.5rem; border-radius: 6px; }
 ul { list-style: none; padding: 0; margin: 0; }
-.window { border-bottom: 1px solid var(--line); padding: .6rem 1.25rem; }
-.row { display: flex; align-items: center; gap: .75rem; }
-.row.tab { padding-left: 1.5rem; }
+.window { border-bottom: 1px solid var(--line); padding: .45rem .75rem; }
+.row { display: flex; align-items: center; gap: .5rem; }
+.row.sub { margin-top: .3rem; }
+.row.tab { padding: .2rem 0 .2rem 1.25rem; }
 .spacer { flex: 1; }
-.coords, .count { font-family: ui-monospace, monospace; opacity: .7; font-size: .85rem; }
-.dot { width: .5rem; height: .5rem; border-radius: 50%; background: var(--accent); flex: none; }
-.tabs { margin-top: .5rem; display: grid; gap: .35rem; }
-select { max-width: 26rem; }
+.wtitle { flex: 0 1 auto; min-width: 6rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; cursor: pointer; }
+.coords { font-family: ui-monospace, monospace; opacity: .6; font-size: .75rem; }
+.count { opacity: .6; font-size: .75rem; flex: none; }
+.dot { width: .45rem; height: .45rem; border-radius: 50%; background: var(--accent); flex: none; }
+.tlabel { flex: 0 1 auto; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tabs { margin-top: .4rem; display: grid; gap: .15rem; max-height: 16rem; overflow-y: auto; }

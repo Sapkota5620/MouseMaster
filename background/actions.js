@@ -3,7 +3,6 @@ import {
   toWindowCreateParams, toWindowUpdateParams,
 } from './preset-store.js';
 
-export const MANAGER_PATH = 'manager/manager.html';
 const ALLOWED_URL_PROTOCOLS = new Set(['http:', 'https:', 'file:', 'blob:']);
 
 export function sanitizeUrl(url) {
@@ -16,21 +15,6 @@ export function sanitizeUrl(url) {
   }
 }
 
-export async function openManager(browser) {
-  const url = browser.runtime.getURL(MANAGER_PATH);
-  const existing = await browser.tabs.query({ url });
-  if (existing.length > 0) {
-    await browser.windows.update(existing[0].windowId, { focused: true });
-    return;
-  }
-  const focused = await browser.windows.getCurrent();
-  await browser.windows.create({
-    url, type: 'normal',
-    left: (focused.left ?? 0) + 80, top: (focused.top ?? 0) + 80,
-    width: 900, height: 640,
-  });
-}
-
 // deps = { browser, store, notify }
 export async function handleMenuClick(id, info, deps) {
   const notify = deps?.notify ?? ((m) => console.warn(m));
@@ -38,8 +22,6 @@ export async function handleMenuClick(id, info, deps) {
     const { browser, store } = deps;
     const currentWindowId = async () =>
       info.windowId ?? (await browser.windows.getCurrent()).id;
-
-    if (id === 'mm-open-manager') return await openManager(browser);
 
     if (id === 'mm-create-current') {
       const win = await browser.windows.getCurrent();

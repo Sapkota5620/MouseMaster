@@ -7,13 +7,12 @@ const presets = [
 ];
 
 describe('buildWindowMenu', () => {
-  it('produces create/move/open-manager subtree with correct ids and contexts', () => {
+  it('produces create/move subtree with correct ids and contexts', () => {
     const tree = buildWindowMenu({ presets, contexts: ['page', 'frame', 'action', 'tools_menu'] });
     expect(tree.contexts).toEqual(['page', 'frame', 'action', 'tools_menu']);
     const byId = Object.fromEntries(tree.children.map((c) => [c.id, c]));
     expect(byId['mm-create'].children.map((c) => c.id)).toEqual(['mm-create-p1', 'mm-create-p2', 'mm-create-current']);
     expect(byId['mm-move'].children.map((c) => c.title)).toEqual(['Monitor 1 — left', 'Monitor 2 — full']);
-    expect(byId['mm-open-manager'].title).toContain('Current Windows');
   });
 });
 

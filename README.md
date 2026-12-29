@@ -11,8 +11,10 @@ control, and a window/tab manager.
   (`link`), the toolbar button (`action`), the Tools menu (`tools_menu`), and
   tabs (`tab`) to create windows at presets, move windows, open links in
   positioned windows, and move tabs between windows.
-- **Manager window** — live overview of all windows and their tabs (like
-  Winger/Tabby), with focus / move-to-preset / close actions.
+- **Toolbar popup manager** — click the toolbar icon for a live overview of
+  all windows and their tabs (like Winger/Tabby), with focus /
+  move-to-preset / close / move-tab actions. Hides automatically on focus
+  loss. Right-clicking the icon opens the command menu.
 - **Options page** — preset CRUD with a screen-map preview.
 
 ## Development
@@ -26,7 +28,7 @@ See docs/superpowers/specs/2026-12-28-monitor-master-design.md
 
 - `background/` — MV3 event page: preset-store, menu builders, action router
 - `options/` — preset management UI + canvas screen map
-- `manager/` — window/tab overview UI
+- `manager/` — toolbar popup window/tab overview UI
 - `tests/` — Vitest suites (pure modules + fake browser)
 
 ## Known limitations
