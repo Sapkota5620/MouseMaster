@@ -10,6 +10,9 @@
     }
   },
   "permissions": ["tabs", "storage", "menus", "contextMenus", "notifications"],
+  "content_security_policy": {
+    "extension_pages": "default-src 'self'; img-src 'self' https:; style-src 'self'; script-src 'self'"
+  },
   "background": { "scripts": ["background/background.js"], "type": "module" },
   "action": {
     "default_title": "MonitorMaster — click for windows, right-click for menu",

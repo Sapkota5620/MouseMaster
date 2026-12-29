@@ -1,19 +1,164 @@
-:root { color-scheme: light dark; --accent: #0a84ff; --line: color-mix(in srgb, currentColor 20%, transparent); }
-body { font: 13px/1.4 system-ui; margin: 0; width: 400px; }
-header { display: flex; align-items: center; gap: .5rem; padding: .5rem .75rem; border-bottom: 1px solid var(--line); position: sticky; top: 0; background: canvas; z-index: 1; }
-h1 { font-size: 1rem; margin: 0; }
-button { background: var(--accent); color: #fff; border: 0; border-radius: 6px; padding: .3rem .55rem; cursor: pointer; font-size: .8rem; }
-button.secondary { background: transparent; color: inherit; border: 1px solid var(--line); }
-select { font-size: .8rem; max-width: 9.5rem; border-radius: 6px; }
-ul { list-style: none; padding: 0; margin: 0; }
-.window { border-bottom: 1px solid var(--line); padding: .45rem .75rem; }
-.row { display: flex; align-items: center; gap: .5rem; }
-.row.sub { margin-top: .3rem; }
-.row.tab { padding: .2rem 0 .2rem 1.25rem; }
-.spacer { flex: 1; }
-.wtitle { flex: 0 1 auto; min-width: 6rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; cursor: pointer; }
-.coords { font-family: ui-monospace, monospace; opacity: .6; font-size: .75rem; }
-.count { opacity: .6; font-size: .75rem; flex: none; }
-.dot { width: .45rem; height: .45rem; border-radius: 50%; background: var(--accent); flex: none; }
-.tlabel { flex: 0 1 auto; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.tabs { margin-top: .4rem; display: grid; gap: .15rem; max-height: 16rem; overflow-y: auto; }
+/* MonitorMaster manager — styled after Tabby Window Tab Manager.
+   Token names and palette values follow Tabby's theming.css. */
+:root {
+  color-scheme: light dark;
+  --width: 400px;
+  --row-h: 34px;
+  font-size: 14px;
+}
+:root[data-theme="light"], :root:not([data-theme]) {
+  --bg: #ffffff;
+  --bg-lite: #dfdfdf;
+  --bg-indented: #f2f2f2;
+  --fg: #191919;
+  --fg-shadow: #606060;
+  --current-window: #3592fc;
+  --other-window: #6a6a6a;
+  --current-tab: #b6d2ff;
+  --selected: #dce9ff;
+  --close: #f43b2f;
+  --on-bar: #ffffff;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #131313;
+    --bg-lite: #202020;
+    --bg-indented: #3f3f3f;
+    --fg: #e6e6e6;
+    --fg-shadow: #9f9f9f;
+    --current-window: #3592fc;
+    --other-window: #5e5e5e;
+    --current-tab: #4089ff;
+    --selected: #305fbb;
+    --close: #f43b2f;
+    --on-bar: #ffffff;
+  }
+}
+
+body {
+  margin: 0;
+  width: var(--width);
+  background: var(--bg);
+  color: var(--fg);
+  font-family: Helvetica, Arial, Sans-Serif;
+}
+
+/* top bar: control buttons + search (Tabby's search box) */
+header {
+  display: flex;
+  align-items: stretch;
+  gap: .5rem;
+  padding: .5rem;
+}
+.top-btns { display: flex; flex-direction: column; gap: .25rem; }
+.top-btns button {
+  width: 2.1rem; height: 1.45rem;
+  border: 1px solid var(--fg-shadow);
+  border-radius: 4px;
+  background: var(--bg-indented);
+  color: var(--fg);
+  font-size: .8rem;
+  line-height: 1;
+  cursor: pointer;
+}
+.top-btns button:hover { background: var(--current-tab); color: #06263f; }
+#search {
+  flex: 1;
+  border: 2px solid var(--current-window);
+  border-radius: 4px;
+  background: var(--bg);
+  color: var(--fg);
+  font-size: 1.15rem;
+  padding: .15rem .5rem;
+}
+#search::placeholder { color: var(--fg-shadow); }
+#search:focus { outline: none; box-shadow: 0 0 0 2px color-mix(in srgb, var(--current-window) 35%, transparent); }
+
+main { padding: 0 .5rem .5rem; max-height: 560px; overflow-y: auto; }
+
+/* one bordered block per window; tabs live inside it */
+.window-entry {
+  margin-bottom: .6rem;
+  background: var(--bg-lite);
+  border-radius: 4px;
+  overflow: hidden;
+}
+.window-header {
+  display: flex;
+  align-items: center;
+  gap: .4rem;
+  min-height: var(--row-h);
+  padding: 0 .35rem 0 .7rem;
+  background: var(--other-window);
+  color: var(--on-bar);
+  cursor: pointer; /* click bar = focus window, like Tabby */
+}
+.window-entry.current .window-header { background: var(--current-window); }
+.wtitle {
+  flex: 1;
+  text-align: center;
+  font-size: 1.15rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* selects + close buttons inside bars/rows */
+select {
+  border: 0;
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--bg) 80%, transparent);
+  color: var(--fg);
+  font-size: .8rem;
+  max-width: 7rem;
+  height: 1.45rem;
+  cursor: pointer;
+  visibility: hidden; /* revealed on hover, Tabby-style inline controls */
+}
+.window-header select { background: var(--bg); }
+.close-window, .close-tab {
+  flex: none;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 4px;
+  background: var(--close);
+  color: var(--on-bar);
+  cursor: pointer;
+  padding: 0;
+}
+.close-window { width: 1.55rem; height: 1.55rem; visibility: hidden; }
+.close-tab { width: 1.35rem; height: 1.35rem; background: transparent; color: var(--close); visibility: hidden; }
+.close-window svg { width: 12px; height: 12px; }
+.window-header:hover .close-window, .window-header:hover select,
+.tab-entry:hover select, .tab-entry:hover .close-tab,
+.tab-entry.current .close-tab { visibility: visible; }
+.close-window:hover { filter: brightness(1.15); }
+.close-tab:hover { color: #ff6a5f; }
+
+/* tabs live inside their window block */
+.tabs { list-style: none; margin: 0; padding: .25rem; display: grid; gap: 2px; }
+.tab-entry {
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+  min-height: var(--row-h);
+  padding: 0 .35rem 0 .5rem;
+  border-radius: 3px;
+  background: var(--bg);
+  cursor: pointer; /* click row = go to tab */
+}
+.tab-entry:hover { background: var(--selected); }
+.tab-entry.current { background: var(--current-tab); }
+.tab-entry.pinned .tlabel::before { content: "📌"; font-size: .7rem; margin-right: .35rem; }
+.fav { width: 18px; height: 18px; flex: none; border-radius: 3px; background: var(--bg-lite); object-fit: contain; }
+.fav[src=""] { visibility: hidden; }
+.tlabel {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: .95rem;
+}
+
+.empty { padding: 1rem; text-align: center; color: var(--fg-shadow); }

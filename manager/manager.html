@@ -7,36 +7,41 @@
 </head>
 <body>
   <header>
-    <h1>Windows</h1>
-    <span class="spacer"></span>
-    <button id="btn-new-window">+ New</button>
-    <button id="btn-open-options" class="secondary" title="Open options">Presets…</button>
+    <div class="top-btns">
+      <button id="btn-new-window" title="New window (first preset)" aria-label="New window">🗗＋</button>
+      <button id="btn-open-options" title="Manage presets" aria-label="Presets">⚙</button>
+    </div>
+    <input id="search" type="search" placeholder="Search Tabs" aria-label="Search tabs">
   </header>
-  <ul id="windows"></ul>
+  <main id="windows"></main>
   <template id="tpl-window">
-    <li class="window">
-      <div class="row head">
-        <strong class="wtitle" title="Click to focus"></strong>
-        <span class="count"></span>
-        <span class="spacer"></span>
-        <select class="preset-select"><option value="">→ preset</option></select>
-        <button class="expand secondary">Tabs ▾</button>
-        <button class="close secondary" title="Close window">✕</button>
+    <section class="window-entry">
+      <div class="window-header">
+        <span class="wtitle"></span>
+        <select class="preset-select" title="Move window to preset">
+          <option value="">→</option>
+        </select>
+        <button class="close-window" title="Close window">
+          <svg viewBox="0 0 12 12" width="11" height="11" aria-hidden="true">
+            <path d="M1 1 L11 11 M11 1 L1 11" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+          </svg>
+        </button>
       </div>
-      <div class="row sub">
-        <span class="coords"></span>
-        <span class="spacer"></span>
-        <button class="focus secondary">Focus</button>
-      </div>
-      <ul class="tabs" hidden></ul>
-    </li>
+      <ul class="tabs"></ul>
+    </section>
   </template>
   <template id="tpl-tab">
-    <li class="row tab">
-      <span class="dot"></span><span class="tlabel"></span>
-      <span class="spacer"></span>
-      <button class="focus secondary">Go</button>
-      <select class="win-select"><option value="">→ window</option></select>
+    <li class="tab-entry">
+      <img class="fav" alt="">
+      <span class="tlabel"></span>
+      <select class="win-select" title="Move tab to window">
+        <option value="">→</option>
+      </select>
+      <button class="close-tab" title="Close tab">
+        <svg viewBox="0 0 12 12" width="9" height="9" aria-hidden="true">
+          <path d="M1 1 L11 11 M11 1 L1 11" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>
+        </svg>
+      </button>
     </li>
   </template>
   <script type="module" src="manager.js"></script>

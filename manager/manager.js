@@ -1,75 +1,99 @@
-import { PresetStore } from '../background/preset-store.js';
-import { toWindowUpdateParams } from '../background/preset-store.js';
+import { PresetStore, toWindowUpdateParams } from '../background/preset-store.js';
 import { buildModel } from './model.js';
 
 const browser = globalThis.browser ?? globalThis.chrome;
 const store = new PresetStore(browser.storage.local);
 const $windows = document.getElementById('windows');
+const $search = document.getElementById('search');
 const tplWindow = document.getElementById('tpl-window');
 const tplTab = document.getElementById('tpl-tab');
 let presets = [];
-const expandedWindows = new Set();
+let query = '';
+
+$search.addEventListener('input', () => { query = $search.value.trim().toLowerCase(); render(); });
 
 async function snapshot() {
   const windows = await browser.windows.getAll();
-  const tabsByWindow = Object.fromEntries(await Promise.all(windows.map(async w => [w.id, await browser.tabs.query({ windowId: w.id })])));
-  return buildModel(windows, tabsByWindow);
+  // Tabby lists the current window first, numbered Window 1.
+  const ordered = [...windows.filter((w) => w.focused), ...windows.filter((w) => !w.focused)];
+  const tabsByWindow = Object.fromEntries(await Promise.all(
+    ordered.map(async (w) => [w.id, await browser.tabs.query({ windowId: w.id })])));
+  return buildModel(ordered, tabsByWindow);
+}
+
+function matches(tab) {
+  if (!query) return true;
+  return (tab.label ?? '').toLowerCase().includes(query)
+    || (tab.url ?? '').toLowerCase().includes(query);
 }
 
 async function render() {
   const model = await snapshot();
   presets = await store.all();
-  const otherWindows = (id) => model.filter((w) => w.id !== id);
-  $windows.replaceChildren(...model.map((w) => {
-    const li = tplWindow.content.querySelector('li').cloneNode(true);
-    li.querySelector('.wtitle').textContent = w.title;
-    li.querySelector('.wtitle').onclick = () => browser.windows.update(w.id, { focused: true });
-    li.querySelector('.coords').textContent = `${w.left},${w.top} — ${w.width}×${w.height}`;
-    li.querySelector('.count').textContent = `${w.tabCount} tabs`;
+  const others = (id) => model.filter((w) => w.id !== id);
+
+  $windows.replaceChildren(...model.map((w, i) => {
+    const li = tplWindow.content.querySelector('section').cloneNode(true);
+    li.classList.toggle('current', !!w.focused);
+    const titleParts = [`Window ${i + 1}`];
+    if (w.focused) titleParts.push('– Current');
+    if (query) titleParts.push(`(${w.tabCount})`);
+    li.querySelector('.wtitle').textContent = titleParts.join(' ');
+    li.querySelector('.window-header').onclick = (e) => {
+      if (e.target.closest('select,button')) return;
+      browser.windows.update(w.id, { focused: true });
+    };
+    li.querySelector('.close-window').onclick = () => browser.windows.remove(w.id);
+
     const sel = li.querySelector('.preset-select');
     for (const p of presets) sel.append(new Option(p.name, p.id));
-    li.querySelector('.focus').onclick = () => browser.windows.update(w.id, { focused: true });
-    li.querySelector('.close').onclick = () => browser.windows.remove(w.id);
     sel.onchange = async () => {
       const p = presets.find((x) => x.id === sel.value);
       if (p) await browser.windows.update(w.id, toWindowUpdateParams(p));
+      sel.value = '';
       refresh();
     };
-    const tabsUl = li.querySelector('.tabs');
-    const expandBtn = li.querySelector('.expand');
-    tabsUl.hidden = !expandedWindows.has(w.id);
-    expandBtn.textContent = tabsUl.hidden ? 'Tabs ▾' : 'Tabs ▴';
 
-    expandBtn.onclick = (e) => {
-      tabsUl.hidden = !tabsUl.hidden;
-      if (tabsUl.hidden) {
-        expandedWindows.delete(w.id);
-      } else {
-        expandedWindows.add(w.id);
-      }
-      e.target.textContent = tabsUl.hidden ? 'Tabs ▾' : 'Tabs ▴';
-    };
+    const tabsUl = li.querySelector('.tabs');
     for (const t of w.tabs) {
+      if (!matches(t)) continue;
       const tli = tplTab.content.querySelector('li').cloneNode(true);
-      tli.querySelector('.tlabel').textContent = `${t.pinned ? '[pin] ' : ''}${t.label}`;
-      if (t.active) tli.querySelector('.dot').style.visibility = 'visible';
-      else tli.querySelector('.dot').style.visibility = 'hidden';
+      tli.classList.toggle('current', !!t.active);
+      if (t.pinned) tli.classList.add('pinned');
+      tli.querySelector('.tlabel').textContent = t.label;
+      const fav = tli.querySelector('.fav');
+      if (t.fav) fav.src = t.fav;
+      tli.onclick = (e) => {
+        if (e.target.closest('select,button')) return;
+        browser.windows.update(w.id, { focused: true })
+          .then(() => browser.tabs.update(t.id, { active: true }));
+      };
       const wsel = tli.querySelector('.win-select');
-      for (const o of otherWindows(w.id)) wsel.append(new Option(`${o.title} (${o.tabCount})`, o.id));
+      for (const o of others(w.id)) {
+        wsel.append(new Option(`→ Window ${model.indexOf(o) + 1}`, o.id));
+      }
+      wsel.disabled = wsel.options.length < 2; // only placeholder
       wsel.onchange = async () => {
         if (!wsel.value) return;
         await browser.tabs.move(t.id, { windowId: Number(wsel.value), index: -1 });
         wsel.value = '';
         refresh();
       };
-      tli.querySelector('.focus').onclick = async () => {
-        await browser.windows.update(w.id, { focused: true });
-        await browser.tabs.update(t.id, { active: true });
+      tli.querySelector('.close-tab').onclick = async () => {
+        await browser.tabs.remove(t.id);
+        refresh();
       };
       tabsUl.append(tli);
     }
     return li;
   }));
+
+  if (model.length === 0) {
+    const p = document.createElement('p');
+    p.className = 'empty';
+    p.textContent = 'No browser windows found.';
+    $windows.append(p);
+  }
 }
 
 let timer = null;
@@ -83,7 +107,9 @@ for (const ev of [browser.tabs.onUpdated, browser.tabs.onCreated, browser.tabs.o
 document.getElementById('btn-open-options').onclick = () => browser.runtime.openOptionsPage();
 document.getElementById('btn-new-window').onclick = async () => {
   const p = presets[0];
-  await browser.windows.create(p ? { url: '', left: p.left, top: p.top, width: p.width, height: p.height } : { url: '' });
+  await browser.windows.create(p
+    ? { url: '', left: p.left, top: p.top, width: p.width, height: p.height }
+    : { url: '' });
   refresh();
 };
 
