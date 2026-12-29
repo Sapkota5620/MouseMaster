@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>MonitorMaster — Windows</title>
+  <link rel="stylesheet" href="manager.css">
+</head>
+<body>
+  <header>
+    <h1>Current Windows</h1>
+    <button id="btn-open-options" class="secondary">Manage presets…</button>
+    <button id="btn-new-window">New Window</button>
+  </header>
+  <ul id="windows"></ul>
+  <template id="tpl-window">
+    <li class="window">
+      <div class="row head">
+        <strong class="wtitle"></strong>
+        <span class="coords"></span>
+        <span class="count"></span>
+        <span class="spacer"></span>
+        <button class="focus secondary">Focus</button>
+        <label class="move-to">Move to <select class="preset-select"><option value="">— preset —</option></select></label>
+        <button class="close secondary">Close</button>
+        <button class="expand secondary">Tabs ▾</button>
+      </div>
+      <ul class="tabs" hidden></ul>
+    </li>
+  </template>
+  <template id="tpl-tab">
+    <li class="row tab">
+      <span class="dot"></span><span class="tlabel"></span>
+      <span class="spacer"></span>
+      <button class="focus secondary">Focus</button>
+      <label class="move-to">Move to window <select class="win-select"></select></label>
+    </li>
+  </template>
+  <script type="module" src="manager.js"></script>
+</body>
+</html>
