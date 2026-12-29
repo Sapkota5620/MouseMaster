@@ -26,3 +26,11 @@ it('falls back to URL for untitled tabs and carries tab details', () => {
   expect(m[1].tabs[0].label).toBe('b.example');
   expect(m[0].tabs[0]).toMatchObject({ pinned: true, label: 'Pinned' });
 });
+it('falls back to full URL or (empty) for blank or untitled about:blank tabs', () => {
+  const windowsBlank = [{ id: 4, type: 'normal', title: '', left: 0, top: 0, width: 800, height: 600 }];
+  const tabsBlank = {
+    4: [{ id: 41, windowId: 4, index: 0, title: '', url: 'about:blank', pinned: false, active: true }]
+  };
+  const m = buildModel(windowsBlank, tabsBlank);
+  expect(m[0].tabs[0].label).toBe('about:blank');
+});

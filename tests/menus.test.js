@@ -57,6 +57,16 @@ describe('buildTabMenu', () => {
     const newNode = move.children.find((c) => c.id === 'mm-mtw-new');
     expect(newNode.children.map((c) => c.id)).toEqual(['mm-mtw-new-p1', 'mm-mtw-new-p2']);
   });
+  it('falls back to full URL (about:blank) when host is empty', () => {
+    const windowsBlank = [{ id: 4, type: 'normal', title: '' }];
+    const tabsBlank = {
+      4: [{ id: 41, windowId: 4, title: '', pinned: false, url: 'about:blank' }]
+    };
+    const tree = buildTabMenu({ windows: windowsBlank, tabsByWindow: tabsBlank, presets, sourceWindowId: 1, sourceTabId: 11 });
+    const move = tree.children.find((c) => c.id === 'mm-move-tab');
+    const w4 = move.children.find((c) => c.id === 'mm-mtw-win-4');
+    expect(w4.title).toBe('about:blank');
+  });
 });
 
 describe('createMenuTree', () => {

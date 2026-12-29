@@ -23,7 +23,7 @@ export function normalizePreset(p) {
     top: Math.round(p.top),
     width: Math.round(p.width),
     height: Math.round(p.height),
-    offset: p.offset ?? null,
+    offset: p.offset ? { x: Math.round(p.offset.x), y: Math.round(p.offset.y) } : null,
   };
 }
 

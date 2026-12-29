@@ -1,6 +1,6 @@
 function label(tab) {
   if (tab.title?.trim()) return tab.title.trim();
-  try { return new URL(tab.url).host; } catch { return tab.url || '(empty)'; }
+  try { return new URL(tab.url).host || tab.url || '(empty)'; } catch { return tab.url || '(empty)'; }
 }
 
 export function buildModel(windows, tabsByWindow) {

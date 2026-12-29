@@ -78,7 +78,6 @@ for (const ev of [browser.tabs.onUpdated, browser.tabs.onCreated, browser.tabs.o
   browser.tabs.onMoved, browser.tabs.onAttached, browser.tabs.onDetached,
   browser.tabs.onActivated, browser.windows.onCreated, browser.windows.onRemoved,
   browser.windows.onFocusChanged]) ev.addListener(refresh);
-browser.windows.onRemoved.addListener((id) => { if (id === browser.windows.WINDOW_ID_CURRENT) window.close(); });
 
 document.getElementById('btn-open-options').onclick = () => browser.runtime.openOptionsPage();
 document.getElementById('btn-new-window').onclick = async () => {

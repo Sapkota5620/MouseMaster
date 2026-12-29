@@ -16,39 +16,30 @@ export function sanitizeUrl(url) {
   }
 }
 
-let managerWindowId = null;
-
 export async function openManager(browser) {
-  if (managerWindowId !== null) {
-    try {
-      await browser.windows.get(managerWindowId);
-      await browser.windows.update(managerWindowId, { focused: true });
-      return;
-    } catch {
-      managerWindowId = null; // window closed since we last saw it
-    }
+  const url = browser.runtime.getURL(MANAGER_PATH);
+  const existing = await browser.tabs.query({ url });
+  if (existing.length > 0) {
+    await browser.windows.update(existing[0].windowId, { focused: true });
+    return;
   }
   const focused = await browser.windows.getCurrent();
-  const created = await browser.windows.create({
-    url: browser.runtime.getURL(MANAGER_PATH),
-    type: 'normal',
-    left: (focused.left ?? 0) + 80,
-    top: (focused.top ?? 0) + 80,
-    width: 900,
-    height: 640,
+  await browser.windows.create({
+    url, type: 'normal',
+    left: (focused.left ?? 0) + 80, top: (focused.top ?? 0) + 80,
+    width: 900, height: 640,
   });
-  managerWindowId = created.id;
 }
 
 // deps = { browser, store, notify }
 export async function handleMenuClick(id, info, deps) {
-  const { browser, store } = deps;
-  const notify = deps.notify ?? ((m) => console.warn(m));
+  const notify = deps?.notify ?? ((m) => console.warn(m));
   try {
+    const { browser, store } = deps;
     const currentWindowId = async () =>
       info.windowId ?? (await browser.windows.getCurrent()).id;
 
-    if (id === 'mm-open-manager') return openManager(browser);
+    if (id === 'mm-open-manager') return await openManager(browser);
 
     if (id === 'mm-create-current') {
       const win = await browser.windows.getCurrent();
@@ -68,7 +59,7 @@ export async function handleMenuClick(id, info, deps) {
       const preset = await store.get(id.slice('mm-link-'.length));
       if (!preset) return notify('Preset not found — reconfigure it in MonitorMaster options.');
       const safeUrl = sanitizeUrl(info.linkUrl ?? info.srcUrl ?? '');
-      if (!safeUrl && info.linkUrl) notify('URL scheme blocked — opened blank window.');
+      if (!safeUrl && (info.linkUrl || info.srcUrl)) notify('URL scheme blocked — opened blank window.');
       await browser.windows.create({ ...toWindowCreateParams(preset), url: safeUrl });
       return;
     }

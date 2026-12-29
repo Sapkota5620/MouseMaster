@@ -45,6 +45,9 @@ export function fakeBrowser({ windows = [], tabs = [], nextId = 100 } = {}) {
         calls.created.push(params);
         const w = { id: ++idSeq, type: 'normal', ...params };
         state.windows.push(w);
+        if (params.url) {
+          state.tabs.push({ id: ++idSeq, windowId: w.id, url: params.url });
+        }
         return w;
       },
       async update(windowId, params) {
@@ -53,6 +56,13 @@ export function fakeBrowser({ windows = [], tabs = [], nextId = 100 } = {}) {
       },
     },
     tabs: {
+      async query(queryInfo) {
+        let results = [...state.tabs];
+        if (queryInfo && queryInfo.url) {
+          results = results.filter((t) => t.url === queryInfo.url);
+        }
+        return results;
+      },
       async move(tabId, props) {
         calls.moved.push({ tabId, ...props });
         return { id: tabId, ...props };

@@ -20,12 +20,18 @@ function scheduleRefresh() {
   debounce = setTimeout(() => refreshMenus({ browser, store, menus: browser.menus }), 200);
 }
 
-for (const ev of [browser.tabs.onUpdated, browser.tabs.onCreated, browser.tabs.onRemoved,
+for (const ev of [browser.tabs.onCreated, browser.tabs.onRemoved,
   browser.tabs.onMoved, browser.tabs.onAttached, browser.tabs.onDetached,
   browser.tabs.onActivated, browser.windows.onCreated, browser.windows.onRemoved,
   browser.windows.onFocusChanged]) {
   ev.addListener(scheduleRefresh);
 }
+
+browser.tabs.onUpdated.addListener((tabId, changeInfo) => {
+  if (changeInfo.status || changeInfo.title !== undefined) {
+    scheduleRefresh();
+  }
+});
 
 browser.menus.onClicked.addListener((info, tab) => {
   const id = info.menuItemId;

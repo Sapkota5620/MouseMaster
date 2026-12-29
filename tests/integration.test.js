@@ -1,5 +1,5 @@
 import { describe, it, expect, vi } from 'vitest';
-import { refreshMenus } from '../background/background-core.js';
+import { refreshMenus, _resetSignatureForTests } from '../background/background-core.js';
 import { PresetStore } from '../background/preset-store.js';
 import { memoryStorage } from './fakes.js';
 
@@ -41,4 +41,28 @@ it('rebuilds all three menu trees: window, link, tab', async () => {
   expect(menus.created.find((c) => c.id === 'mm-win-root').contexts)
     .toEqual(['page', 'frame', 'action', 'tools_menu']);
   expect(menus.created.find((c) => c.id === 'mm-tab-root').contexts).toEqual(['tab']);
+});
+
+describe('menu rebuild storm signature gating', () => {
+  it('does not rebuild if signature is identical, rebuilds when preset changes', async () => {
+    _resetSignatureForTests();
+    const store = new PresetStore(memoryStorage());
+    await store.save({ name: 'P1', left: 0, top: 0, width: 800, height: 600 });
+    const menus = fakeMenusApi();
+
+    // First call creates
+    await refreshMenus({ browser, store, menus });
+    expect(menus.created).not.toHaveLength(0);
+    expect(menus.removed).toBe(1);
+
+    // Immediate second identical call
+    await refreshMenus({ browser, store, menus });
+    // menus.removed should still be 1 because removeAll is not called
+    expect(menus.removed).toBe(1);
+
+    // After a preset change (e.g. adding another preset)
+    await store.save({ name: 'P2', left: 100, top: 100, width: 800, height: 600 });
+    await refreshMenus({ browser, store, menus });
+    expect(menus.removed).toBe(2);
+  });
 });

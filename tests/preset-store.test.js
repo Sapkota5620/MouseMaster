@@ -29,6 +29,13 @@ describe('normalizePreset', () => {
     expect(p).toMatchObject({ left: 1, top: 3, width: 101, height: 201, name: 'A', offset: null });
     expect(typeof p.id).toBe('string');
   });
+  it('rounds nested offset coordinates', () => {
+    const p = normalizePreset({
+      name: 'A', left: 10, top: 20, width: 800, height: 600,
+      offset: { x: 10.6, y: 20.3 }
+    });
+    expect(p.offset).toEqual({ x: 11, y: 20 });
+  });
 });
 
 describe('captureFromWindow', () => {

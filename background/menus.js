@@ -5,7 +5,7 @@ export function shorten(str, max = 42) {
 }
 
 function hostLabel(url) {
-  try { return new URL(url).host; } catch { return shorten(url, 24); }
+  try { return new URL(url).host || shorten(url, 24); } catch { return shorten(url, 24); }
 }
 
 export function buildWindowMenu({ presets, contexts }) {

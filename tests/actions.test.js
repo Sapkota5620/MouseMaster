@@ -108,15 +108,24 @@ describe('handleMenuClick routing', () => {
     await handleMenuClick('mm-open-manager', {}, d);
     expect(browser.calls.created[0].url).toContain('manager/manager.html');
   });
+  it('notifies on malformed or null deps', async () => {
+    const notify = vi.fn();
+    await handleMenuClick('mm-open-manager', {}, { notify });
+    expect(notify).toHaveBeenCalledWith(expect.stringContaining('properties of undefined'));
+  });
 });
 
 describe('openManager reuse', () => {
   it('second call focuses existing manager window instead of opening another', async () => {
     const browser = fakeBrowser({ windows: [{ id: 1, left: 0, top: 0, width: 800, height: 600, focused: true }] });
     await openManager(browser);
+    const firstCreatedWindowId = browser.state.windows.at(-1).id;
     const created = browser.calls.created.length;
     await openManager(browser);
     expect(browser.calls.created).toHaveLength(created);
-    expect(browser.calls.updated.at(-1).params).toEqual({ focused: true });
+    expect(browser.calls.updated.at(-1)).toEqual({
+      windowId: firstCreatedWindowId,
+      params: { focused: true },
+    });
   });
 });
