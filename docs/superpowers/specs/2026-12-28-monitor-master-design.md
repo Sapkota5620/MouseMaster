@@ -59,21 +59,30 @@ popup, which is tied to the toolbar.
   `browserSettings`, no host permissions — positioning uses the `windows`
   API only.
 - No content scripts needed for v1; everything uses browser APIs.
-  Note: Firefox does not expose a generic "window background" context; the
-  available contexts are `tab` (tab strip), `_browser_action` (toolbar
-  button), and `frame` (page content). See Context Menu Design below.
+  Available menu contexts (MDN `menus.ContextType`, all supported by
+  Firefox): `page`, `frame`, `link`, `tab`, `action` (MV3 toolbar button),
+  `tools_menu`, `bookmark`. See Context Menu Design below.
 
 ## Context Menu Design
 
-Firefox WebExtensions can attach menu items to:
-- **`tab`** — right-click on a tab in the tab strip.
-- **`frame`** — right-click on page content.
-- **`_browser_action`** — right-click on the toolbar button.
+Firefox supports these relevant `menus.ContextType` values (MDN):
+- **`page`** — right-click the **webpage background** (the closest equivalent
+  to a "window background" click; active-tab content area).
+- **`frame`** — right-click inside an iframe.
+- **`link`** — right-click a link (gives `info.linkUrl` directly).
+- **`tab`** — right-click a tab in the tab strip (Firefox-specific).
+- **`action`** — right-click the extension toolbar button (Manifest V3).
+- **`tools_menu`** — appear in the Firefox Tools / application menu too.
 
-There is no native "window background" right-click for extensions, so the
-window-level actions are provided in **two places**: the toolbar-button
-right-click menu (primary) and the page-content (`frame`) menu (secondary,
-under a single "MonitorMaster" parent submenu to avoid clutter).
+Window-level actions are registered on **`page`, `frame`, `action`, and
+`tools_menu`** under a single "MonitorMaster" parent submenu (kept to one
+parent item per context to avoid clutter). Link-specific actions use the
+dedicated **`link`** context. This means the user can right-click anywhere in
+the browsing area and get window controls — no separate workaround needed.
+
+Caveat: `page`/`frame`/`link` do not fire on `about:`/`browser.` internal
+pages (e.g., the default home page) — `action` and `tools_menu` cover those
+situations.
 
 ### Tab context (right-click a tab)
 
@@ -96,19 +105,24 @@ MonitorMaster
 - Menu is rebuilt on demand (when the tab menu opens / on `tabs` change with
   a light debounce) so window/tab lists are fresh.
 
-### Toolbar-button & frame context (window-level actions)
+### Page / frame / action / tools_menu contexts (window-level actions)
 
 ```
 MonitorMaster
-├── Open Link in New Window ▸ Position at {preset}   (frame context only; uses info.linkUrl)
 ├── Create New Window ▸ {preset list} / {Current Position}
 ├── Move Window to ▸ {preset list}
 └── Current Windows…          (opens the Manager window UI)
 ```
 
-- **"Open Link in New Window"**: on `frame`, uses `info.linkUrl` (regular
-  link) or `info.srcUrl` (image) → `windows.create({ url, left, top, width,
-  height })`.
+### Link context
+
+```
+MonitorMaster
+└── Open Link in New Window ▸ {preset list}
+```
+
+- **"Open Link in New Window"**: registered on the **`link`** context, uses
+  `info.linkUrl` → `windows.create({ url, left, top, width, height })`.
 - **"Create New Window"**: submenu lists presets plus **"Capture Current
   Position"** which creates a preset from the active window's live
   `(left, top, width, height)` before spawning at it.
@@ -242,8 +256,10 @@ tests.
 
 ## Risks / Known Limitations
 
-1. **No true "window background" context menu** in Firefox — mitigated by
-   toolbar-button right-click + frame submenu (documented above).
+1. **"Window background" = `page` context**, which covers webpage
+   backgrounds only — toolbars, tab strip gaps, and internal pages
+   (`about:home`, New Tab) have no extension right-click. Mitigated by
+   also registering on `action` + `tools_menu`.
 2. **Mixed-DPI multi-monitor**: browser window API units can be inconsistent
    across OSes; v1 accepts OS clamping, revisit if user reports issues.
 3. **Menu freshness**: Firefox has no "menu will open" event for the tab
