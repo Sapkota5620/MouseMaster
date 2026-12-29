@@ -20,3 +20,5 @@ Load: `npm start` (temporary profile) or about:debugging → Load Temporary Add-
 | 14  | Persistence          | Add/edit/delete presets; restart                                                                                      | State matches last edit                                              |
 | 15  | Manager live refresh | Open toolbar popup; open/close tabs & windows elsewhere (popup stays open)                                            | List updates ≤1 s                                                    |
 | 16  | Manager auto-hide    | Open toolbar popup; click elsewhere                                                                                   | Popup hides                                                          |
+| 17 | Import/export | Export presets → edit file → Import | Fresh ids, invalid entries skipped w/ reasons |
+| 18 | Shortcuts | Alt+Shift+1 (preset 1 saved) | Window snaps; Alt+Shift+M opens popup |
