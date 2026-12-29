@@ -34,7 +34,8 @@ async function renderList() {
     li.append(title, coords, badge, edit);
     return li;
   }));
-  const { drawMap } = await import('./map.js'); // created in Task 7; guarded below
+  let drawMap;
+  try { ({ drawMap } = await import('./map.js')); } catch { /* map.js lands in Task 7 */ }
   drawMap?.(presets, $('map'), renderForm);
 }
 
