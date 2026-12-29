@@ -1,5 +1,7 @@
 import { PresetStore, toWindowUpdateParams } from '../background/preset-store.js';
 import { buildModel } from './model.js';
+import { loadSettings } from '../background/settings.js';
+import { applyTheme, watchTheme } from '../shared/theme.js';
 
 const browser = globalThis.browser ?? globalThis.chrome;
 const store = new PresetStore(browser.storage.local);
@@ -9,6 +11,20 @@ const tplWindow = document.getElementById('tpl-window');
 const tplTab = document.getElementById('tpl-tab');
 let presets = [];
 let query = '';
+
+/* theme: apply stored pref (auto|light|dark), live-update on change */
+let currentTheme = 'auto';
+watchTheme(() => currentTheme);
+try {
+  currentTheme = (await loadSettings(browser.storage.local)).theme;
+  applyTheme(currentTheme);
+  browser.storage.onChanged.addListener((changes, area) => {
+    if (area === 'local' && changes.settings?.newValue?.theme) {
+      currentTheme = changes.settings.newValue.theme;
+      applyTheme(currentTheme);
+    }
+  });
+} catch { /* stay on auto */ }
 
 $search.addEventListener('input', () => { query = $search.value.trim().toLowerCase(); render(); });
 
@@ -39,6 +55,8 @@ async function render() {
     if (w.focused) titleParts.push('– Current');
     if (query) titleParts.push(`(${w.tabCount})`);
     li.querySelector('.wtitle').textContent = titleParts.join(' ');
+    const wfav = li.querySelector('.wfav');
+    if (wfav) wfav.src = w.activeTab?.fav || '';
     li.querySelector('.window-header').onclick = (e) => {
       if (e.target.closest('select,button')) return;
       browser.windows.update(w.id, { focused: true });

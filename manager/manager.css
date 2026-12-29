@@ -1,38 +1,8 @@
-/* MonitorMaster manager — styled after Tabby Window Tab Manager.
-   Token names and palette values follow Tabby's theming.css. */
+/* MonitorMaster manager popup — layout only; colour tokens come from
+   shared/tokens.css (Tabby palette, light + dark via data-theme). */
 :root {
-  color-scheme: light dark;
   --width: 400px;
-  --row-h: 34px;
   font-size: 14px;
-}
-:root[data-theme="light"], :root:not([data-theme]) {
-  --bg: #ffffff;
-  --bg-lite: #dfdfdf;
-  --bg-indented: #f2f2f2;
-  --fg: #191919;
-  --fg-shadow: #606060;
-  --current-window: #3592fc;
-  --other-window: #6a6a6a;
-  --current-tab: #b6d2ff;
-  --selected: #dce9ff;
-  --close: #f43b2f;
-  --on-bar: #ffffff;
-}
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    --bg: #131313;
-    --bg-lite: #202020;
-    --bg-indented: #3f3f3f;
-    --fg: #e6e6e6;
-    --fg-shadow: #9f9f9f;
-    --current-window: #3592fc;
-    --other-window: #5e5e5e;
-    --current-tab: #4089ff;
-    --selected: #305fbb;
-    --close: #f43b2f;
-    --on-bar: #ffffff;
-  }
 }
 
 body {
@@ -94,6 +64,8 @@ main { padding: 0 .5rem .5rem; max-height: 560px; overflow-y: auto; }
   cursor: pointer; /* click bar = focus window, like Tabby */
 }
 .window-entry.current .window-header { background: var(--current-window); }
+.wfav { width: 16px; height: 16px; flex: none; border-radius: 3px; background: var(--bg-indented); object-fit: contain; }
+.wfav[src=""] { visibility: hidden; }
 .wtitle {
   flex: 1;
   text-align: center;

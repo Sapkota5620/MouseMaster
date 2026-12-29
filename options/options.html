@@ -3,18 +3,58 @@
 <head>
   <meta charset="utf-8">
   <title>MonitorMaster Options</title>
+  <link rel="stylesheet" href="../shared/tokens.css">
   <link rel="stylesheet" href="options.css">
 </head>
 <body>
+  <header class="page-head">
+    <div class="brand">
+      <img src="../icons/icon.svg" alt="" width="28" height="28">
+      <h1>MonitorMaster</h1>
+    </div>
+    <div class="theme-switch" role="radiogroup" aria-label="Theme">
+      <label><input type="radio" name="theme" value="auto"> <span>System</span></label>
+      <label><input type="radio" name="theme" value="light"> <span>Light</span></label>
+      <label><input type="radio" name="theme" value="dark"> <span>Dark</span></label>
+    </div>
+  </header>
+
   <main>
     <p class="note">Changed presets take effect in the context menus
-      immediately. Try re-opening the popup if you see stale entries.</p>
+      immediately. Positions are in browser window units; the operating system
+      clamps them into a visible area. Negative Left/Top place a window on a
+      monitor left/above the primary.</p>
 
     <fieldset>
-      <legend>Saved presets</legend>
-      <div id="preset-list"></div>
-      <p id="empty-state" hidden>No presets yet. Add one below, or use
-        <em>Use Current Position</em> from the extension menu.</p>
+      <legend>General presets</legend>
+      <p>Add five ready-made presets spanning the current window's monitor:
+        <em>Full</em>, <em>Left half</em>, <em>Right half</em>,
+        <em>Left 2/3</em>, <em>Right 1/3</em>.</p>
+      <div class="actions">
+        <button type="button" id="btn-general">＋ Add 5 general presets</button>
+        <button type="button" id="btn-capture" class="secondary">⌖ Capture current window</button>
+      </div>
+    </fieldset>
+
+    <fieldset>
+      <legend>Layout maker <small>(FancyZones-style)</small></legend>
+      <div class="layout-picker" id="layout-picker" role="group" aria-label="Layout templates"></div>
+      <div class="actions">
+        <label class="prefix-label">Name prefix
+          <input id="layout-prefix" type="text" placeholder="e.g. Work" size="10"></label>
+        <button type="button" id="btn-apply-layout" disabled>Apply layout → presets</button>
+        <button type="button" id="btn-bounds" class="secondary">Set area from current window</button>
+      </div>
+      <small>The dashed rectangle is the layout area. Drag on the screen map
+        below to draw a custom zone instead of using a template.</small>
+    </fieldset>
+
+    <fieldset>
+      <legend>Screen map</legend>
+      <canvas id="map" width="720" height="360" aria-label="Interactive preset map"></canvas>
+      <small>Drag empty space to draw a new zone preset · click a zone to edit
+        it · layout templates preview here. Inferred from saved presets — no
+        system or monitor data is read.</small>
     </fieldset>
 
     <fieldset>
@@ -36,25 +76,19 @@
         </div>
         <p class="hint" id="f-offset-note"></p>
         <div class="actions">
-          <button type="button" id="btn-capture">⌖ Use current window position</button>
           <button type="submit" id="btn-save">Save</button>
           <button type="button" id="btn-new" class="secondary">Clear</button>
           <button type="button" id="btn-delete" class="secondary danger" hidden>Delete</button>
         </div>
         <p id="form-error" class="error" role="alert"></p>
-        <small>Left/Top accept negative values (monitors left/above the
-          primary). Positions are applied exactly as entered; the operating
-          system clamps them into a visible area.</small>
       </form>
     </fieldset>
 
     <fieldset>
-      <legend>Screen map</legend>
-      <canvas id="map" width="640" height="280"></canvas>
-      <small>Bounding box inferred from saved presets — no system or monitor
-        information is read. Click a rectangle to edit it. The
-        <em>offset</em> badge records which spot a captured preset came from,
-        which distinguishes monitors without snooping anything private.</small>
+      <legend>Saved presets</legend>
+      <div id="preset-list"></div>
+      <p id="empty-state" hidden>No presets yet. Use <em>General presets</em>,
+        the <em>Layout maker</em>, or draw one on the screen map.</p>
     </fieldset>
   </main>
   <script type="module" src="options.js"></script>

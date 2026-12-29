@@ -9,9 +9,9 @@ const windows = [
 const tabsByWindow = {
   1: [
     { id: 11, windowId: 1, index: 0, title: 'Pinned', url: 'https://p.example', pinned: true, active: false, favIconUrl: 'https://p.example/favicon.ico' },
-    { id: 12, windowId: 1, index: 1, title: 'Active here', url: 'https://a.example', pinned: false, active: true },
+    { id: 12, windowId: 1, index: 1, title: 'Active here', url: 'https://a.example', pinned: false, active: true, favIconUrl: 'https://a.example/favicon.ico' },
   ],
-  2: [{ id: 21, windowId: 2, index: 0, title: '', url: 'https://b.example', pinned: false, active: true }],
+  2: [{ id: 21, windowId: 2, index: 0, title: '', url: 'https://b.example', pinned: false, active: true, favIconUrl: 'chrome://favicon/b' }],
   3: [],
 };
 
@@ -31,7 +31,13 @@ it('marks the focused window and exposes http(s) favicons only', () => {
   expect(m[0].focused).toBe(true);
   expect(m[1].focused).toBe(false);
   expect(m[0].tabs[0].fav).toBe('https://p.example/favicon.ico');
-  expect(m[0].tabs[1].fav).toBe(''); // no favIconUrl
+  expect(m[1].tabs[0].fav).toBe(''); // window 2 tab has no favIconUrl
+});
+it('activeTab carries a fav so the window header can show the active tab icon', () => {
+  const m = buildModel(windows, tabsByWindow);
+  // window 1 active tab is the non-pinned one (no favIconUrl) -> fav ''
+  expect(m[0].activeTab.label).toBe('Active here');
+  expect(m[0].activeTab.fav).toBe('https://a.example/favicon.ico');
 });
 it('falls back to full URL or (empty) for blank or untitled about:blank tabs', () => {
   const windowsBlank = [{ id: 4, type: 'normal', title: '', left: 0, top: 0, width: 800, height: 600 }];

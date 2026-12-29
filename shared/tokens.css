@@ -1,0 +1,76 @@
+/* MonitorMaster design tokens — palette values follow Tabby Window Tab
+   Manager's theming.css ("classic" = light, "dark"). theme.js sets
+   <html data-theme="light|dark">, including 'auto' resolved from the OS. */
+:root {
+  --border-radius: 8px;
+  --row-h: 34px;
+
+  --accent-color: rgb(0, 153, 255);   /* --btn-inline-text */
+  --accent-hover: #0062ff;            /* --btn-inline-text-hover */
+  --danger-color: #ff4b56;
+  --success-color: #0b0;
+
+  /* Tabby: --current-window --current-tab --selected */
+  --current-window: #3592fc;
+  --other-window: #6a6a6a;
+  --current-tab: #b6d2ff;
+  --selected: #dce9ff;
+  --selected-2: #dce9ff;
+  --highlight-1: #ff9500;
+  --highlight-2: #fde50b;
+  --close: #f43b2f;
+
+  --on-bar: #ffffff;
+  --svg-filter: invert(0%) sepia(100%) saturate(0%) hue-rotate(99deg) brightness(95%) contrast(104%);
+}
+
+/* Light (Tabby "classic") */
+:root, :root[data-theme="light"] {
+  color-scheme: light;
+  --bg: #ffffff;
+  --bg-lite: #dfdfdf;
+  --bg-indented: #f2f2f2;
+  --bg-indented-0: rgb(227, 227, 227);
+  --bg-indented-2: #5e5e5e;
+  --bg-indented-3: #fff;
+
+  --fg: #191919;
+  --fg-lite: #000000;
+  --fg-shadow: #606060;
+  --fg-muted: #666;
+
+  --border-color: #ccc;
+  --input-border: #dadada;
+  --input-focus: #91c3ec;
+  --field-color: #ffffff;
+  --row-color: #eee;
+  --hover-row-color: #ddd;
+}
+
+/* Dark (Tabby "dark") */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #131313;
+  --bg-lite: #202020;
+  --bg-indented: #3f3f3f;
+  --bg-indented-0: #404040;
+  --bg-indented-2: #5e5e5e;
+  --bg-indented-3: #6a6a6a;
+
+  --fg: #e6e6e6;
+  --fg-lite: #ffffff;
+  --fg-shadow: #9f9f9f;
+  --fg-muted: #cccccc;
+
+  --border-color: #333;
+  --input-border: #dadada;
+  --input-focus: #91c3ec;
+  --field-color: #23222b;
+  --row-color: #42414d;
+  --hover-row-color: #52525e;
+
+  --current-tab: #4089ff;
+  --other-window: #5e5e5e;
+  --selected: rgb(48, 97, 255);
+  --selected-2: rgb(37, 81, 224);
+}

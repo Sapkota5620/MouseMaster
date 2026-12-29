@@ -1,39 +1,33 @@
-/* MonitorMaster options — styled after Winger's options page.
-   Tokens (names + values) follow Winger's base.css. */
-:root {
-  --border-radius: 8px;
-  --danger-color: red;
-  --accent-color: #0061e0;
-  --text-color: black;
-  --muted-text-color: #666;
-  --page-bg-color: white;
-  --field-color: white;
-  --row-color: #eee;
-  --hover-row-color: #ddd;
-  --border-color: #ccc;
-}
-@media (prefers-color-scheme: dark) {
-  :root {
-    --accent-color: #0df;
-    --text-color: white;
-    --muted-text-color: #ccc;
-    --page-bg-color: #23222b;
-    --field-color: #23222b;
-    --row-color: #42414d;
-    --hover-row-color: #52525e;
-    --border-color: #333;
-  }
-}
+/* MonitorMaster options. Colour tokens come from shared/tokens.css (Tabby
+   palette); layout follows Winger's options structure. */
+:root { --text-color: var(--fg); --muted-text-color: var(--fg-muted); --page-bg-color: var(--bg); }
 
 body {
   font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
     Oxygen-Sans, Ubuntu, Cantarell, "Helvetica Neue", sans-serif;
   accent-color: var(--accent-color);
-  background: var(--page-bg-color);
+  background: var(--bg);
   color: var(--text-color);
   font-size: larger;
   margin: 0;
 }
+
+/* page header: brand + theme switch */
+.page-head {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 1rem 1.5rem;
+  border-bottom: 1px solid var(--border-color);
+  flex-wrap: wrap;
+}
+.brand { display: flex; align-items: center; gap: .6rem; margin-inline-end: auto; }
+.brand h1 { font-size: 1.5rem; margin: 0; }
+.theme-switch { display: flex; gap: .15rem; border: 1px solid var(--border-color); border-radius: 999px; padding: .15rem .4rem; }
+.theme-switch label { display: inline-flex; align-items: center; gap: .3rem; margin: 0; padding: .2rem .5rem; cursor: pointer; }
+.theme-switch label:has(input:checked) { background: var(--accent-color); color: var(--bg); border-radius: 999px; }
+.theme-switch input { accent-color: var(--accent-color); }
+.theme-switch span { font-size: .9rem; }
 main { padding: 1rem; max-width: 46rem; margin: 0 auto; }
 :focus-visible { outline: 2px solid var(--accent-color); }
 a { color: var(--accent-color); }
@@ -122,4 +116,21 @@ canvas#map {
   height: auto;
   border: 1px solid var(--border-color);
   border-radius: var(--border-radius);
+  cursor: crosshair;
+  touch-action: none;
 }
+
+/* layout picker */
+.layout-picker { display: flex; flex-wrap: wrap; gap: .6rem; margin-bottom: .75rem; }
+.layout-opt {
+  width: 92px; padding: .4rem; border: 1px solid var(--border-color);
+  border-radius: 8px; background: var(--row-color); cursor: pointer; text-align: center; font-size: .8rem;
+}
+.layout-opt:hover { background: var(--hover-row-color); }
+.layout-opt[aria-pressed="true"] { border-color: var(--accent-color); box-shadow: 0 0 0 1px var(--accent-color); }
+.layout-opt .mini {
+  display: grid; gap: 2px; height: 46px; margin-bottom: .3rem;
+}
+.layout-opt .mini i { background: var(--accent-color); opacity: .7; border-radius: 2px; display: block; }
+.prefix-label { display: inline-flex; align-items: center; gap: .4rem; }
+.actions { align-items: center; }
