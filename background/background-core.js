@@ -49,8 +49,16 @@ export async function refreshMenus({ browser, store, menus }) {
   }
 
   await menus.removeAll();
-  createMenuTree(menus, windowTree);
-  createMenuTree(menus, linkTree);
-  createMenuTree(menus, tabTree);
-  lastSignature = signature;
+  // Register each tree independently: one failing tree must not hide the others.
+  let allOk = true;
+  for (const tree of [windowTree, linkTree, tabTree]) {
+    try {
+      createMenuTree(menus, tree);
+    } catch (err) {
+      allOk = false;
+      console.error(`MonitorMaster: menu tree ${tree.id} failed to register`, err);
+    }
+  }
+  // Force a rebuild on the next event if anything failed.
+  lastSignature = allOk ? signature : null;
 }

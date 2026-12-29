@@ -9,7 +9,7 @@
       "strict_min_version": "128.0"
     }
   },
-  "permissions": ["tabs", "storage", "contextMenus", "notifications"],
+  "permissions": ["tabs", "storage", "menus", "contextMenus", "notifications"],
   "background": { "scripts": ["background/background.js"], "type": "module" },
   "action": { "default_title": "MonitorMaster — right-click for menu" },
   "options_ui": { "page": "options/options.html", "open_in_tab": true },

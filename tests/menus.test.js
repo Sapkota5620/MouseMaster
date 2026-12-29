@@ -86,6 +86,29 @@ describe('createMenuTree', () => {
   });
 });
 
+describe('createMenuTree', () => {
+  it('falls back to universal contexts when a version rejects newer context strings', () => {
+    const calls = [];
+    const api = { create: (opts) => {
+      calls.push(opts);
+      if ((opts.contexts ?? []).some((c) => c === 'action' || c === 'tools_menu')) {
+        throw new TypeError('unsupported context');
+      }
+    } };
+    createMenuTree(api, {
+      id: 'root', title: 'R', contexts: ['page', 'action', 'tools_menu'],
+      children: [{ id: 'a', title: 'A' }],
+    });
+    expect(calls[0].contexts).toEqual(['page', 'action', 'tools_menu']); // failed attempt
+    expect(calls[1]).toMatchObject({ id: 'root', contexts: ['page'] });   // fallback
+    expect(calls[2]).toMatchObject({ id: 'a', parentId: 'root' });        // children still wired
+  });
+  it('rethrows when no universal context is available to fall back to', () => {
+    const api = { create: () => { throw new TypeError('unsupported'); } };
+    expect(() => createMenuTree(api, { id: 'r', title: 'R', contexts: ['tab'] })).toThrow();
+  });
+});
+
 describe('shorten', () => {
   it('truncates with ellipsis at max length', () => {
     const s = shorten('x'.repeat(60), 42);

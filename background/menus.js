@@ -75,12 +75,24 @@ export function buildTabMenu({ windows, tabsByWindow, presets, sourceWindowId, s
   };
 }
 
+const UNIVERSAL_CONTEXTS = new Set(['all', 'page', 'frame', 'selection', 'link', 'images', 'videos', 'audio', 'editable']);
+
 export function createMenuTree(menusApi, node, parentId = null) {
-  menusApi.create({
+  const create = (contexts) => menusApi.create({
     id: node.id,
     title: node.title,
-    contexts: node.contexts ?? undefined,
+    contexts,
     parentId: parentId ?? undefined,
   });
+  try {
+    create(node.contexts ?? undefined);
+  } catch (err) {
+    // Some Firefox versions reject newer context strings (e.g. 'action',
+    // 'tools_menu'). Retry with universally supported contexts so the rest
+    // of the menu still registers.
+    const fallback = (node.contexts ?? []).filter((c) => UNIVERSAL_CONTEXTS.has(c));
+    if (!node.contexts || fallback.length === 0) throw err;
+    create(fallback);
+  }
   for (const child of node.children ?? []) createMenuTree(menusApi, child, node.id);
 }
